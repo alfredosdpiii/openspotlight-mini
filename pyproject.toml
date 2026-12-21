@@ -1,0 +1,33 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "spotlight-mini"
+version = "0.1.0"
+description = "Standalone Spotlight attention-highlighting server, CLI, and benchmark powered by Qwen/Qwen3.5-2B-Base"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "torch",
+    "transformers",
+    "safetensors",
+    "huggingface-hub",
+    "numpy",
+    "pytest",
+]
+
+[project.optional-dependencies]
+mlx = [
+    "mlx",
+    "mlx-lm",
+]
+
+[project.scripts]
+spotlight = "spotlight_mini.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/spotlight_mini"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
