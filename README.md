@@ -6,6 +6,8 @@ Instead of generating text, `spotlight-mini` runs a single prefill pass with zer
 
 For full methodology, ablations, per-head diagnostics, and failure analysis, read [PAPER.md](PAPER.md).
 
+![openspotlight-mini attention highlighting and folding demo](assets/demo.gif)
+
 ## Setup
 
 ```bash
