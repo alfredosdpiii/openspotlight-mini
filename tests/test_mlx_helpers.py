@@ -188,7 +188,10 @@ def test_mlx_backend_import_safe_and_clear_error_on_linux() -> None:
 
 class _FakeMlxArray:
     def __init__(self, data: Any, dtype: Any = None) -> None:
-        arr = data._arr if isinstance(data, _FakeMlxArray) else np.asarray(data, dtype=dtype)
+        if isinstance(data, _FakeMlxArray):
+            arr = np.array(data._arr, copy=True)
+        else:
+            arr = np.array(data, dtype=dtype, copy=True)
         self._arr = arr.astype(dtype) if dtype is not None else arr
 
     @property
@@ -284,7 +287,12 @@ def _install_fake_mlx_stack(
     call_log: list[tuple[int, bool, Any]],
 ) -> dict[str, Any]:
     """Install fake mlx + mlx_lm modules matching upstream ml-explore/mlx-lm qwen3_5 API."""
-    state: dict[str, Any] = {"loaded_weights": None, "quantized": None, "text_args_cfg": None}
+    state: dict[str, Any] = {
+        "loaded_weights": None,
+        "quantized": None,
+        "text_args_cfg": None,
+        "layer_calls": [],
+    }
 
     mx_mod = types.ModuleType("mlx.core")
     mx_mod.int32 = np.int32
@@ -296,6 +304,9 @@ def _install_fake_mlx_stack(
     mx_mod.split = lambda x, sections, axis=-1: [
         _FakeMlxArray(part) for part in np.split(x._arr, sections, axis=axis)
     ]
+    mx_mod.concatenate = lambda arrays, axis=0: _FakeMlxArray(
+        np.concatenate([a._arr for a in arrays], axis=axis)
+    )
     mx_mod.repeat = lambda x, repeats, axis=0: _FakeMlxArray(np.repeat(x._arr, repeats, axis=axis))
     mx_mod.matmul = lambda a, b: _FakeMlxArray(np.matmul(a._arr, b._arr))
     mx_mod.where = lambda cond, a, b: _FakeMlxArray(
@@ -307,6 +318,36 @@ def _install_fake_mlx_stack(
     )
     mx_mod.load = lambda _path: dict(checkpoint_weights)
     mx_mod.eval = lambda *_args: None
+
+    class FakeKVCache:
+        def __init__(self) -> None:
+            self.keys: _FakeMlxArray | None = None
+            self.values: _FakeMlxArray | None = None
+            self.offset: int = 0
+
+        def update_and_fetch(
+            self, keys: _FakeMlxArray, values: _FakeMlxArray
+        ) -> tuple[_FakeMlxArray, _FakeMlxArray]:
+            if self.keys is None or self.offset == 0:
+                self.keys = _FakeMlxArray(keys._arr)
+                self.values = _FakeMlxArray(values._arr)
+            else:
+                self.keys = _FakeMlxArray(np.concatenate([self.keys._arr[:, :, : self.offset, :], keys._arr], axis=2))
+                self.values = _FakeMlxArray(
+                    np.concatenate([self.values._arr[:, :, : self.offset, :], values._arr], axis=2)
+                )
+            self.offset = int(self.keys.shape[2])
+            return self.keys, self.values
+
+    class FakeArraysCache:
+        def __init__(self, size: int = 2) -> None:
+            self.cache: list[Any] = [None] * size
+            self.left_padding: Any = None
+            self.lengths: Any = None
+
+    cache_mod = types.ModuleType("mlx_lm.models.cache")
+    cache_mod.KVCache = FakeKVCache
+    cache_mod.ArraysCache = FakeArraysCache
 
     nn_mod = types.ModuleType("mlx.nn")
 
@@ -368,25 +409,88 @@ def _install_fake_mlx_stack(
         def k_norm(self, x: _FakeMlxArray) -> _FakeMlxArray:
             return x
 
-        def rope(self, x: _FakeMlxArray) -> _FakeMlxArray:
-            return x
+        def rope(self, x: _FakeMlxArray, offset: int = 0) -> _FakeMlxArray:
+            arr = x._arr.astype(np.float32)
+            seq_len = arr.shape[2]
+            half = arr.shape[3] // 2
+            pos = np.arange(offset, offset + seq_len, dtype=np.float32)[:, None]
+            freqs = np.power(10000.0, -np.arange(half, dtype=np.float32) / max(1, half))[None, :]
+            angles = pos * freqs
+            cos = np.cos(angles)[None, None, :, :]
+            sin = np.sin(angles)[None, None, :, :]
+            x1, x2 = arr[..., :half], arr[..., half:]
+            out = np.concatenate([x1 * cos - x2 * sin, x2 * cos + x1 * sin], axis=-1)
+            return _FakeMlxArray(out.astype(np.float32))
 
     class FakeDecoderLayer:
         def __init__(self, args: FakeTextModelArgs, layer_idx: int) -> None:
             self.layer_idx = layer_idx
             self.is_linear = args.layer_types[layer_idx] == "linear_attention"
             self.self_attn = None if self.is_linear else FakeQwen3NextAttention(args, layer_idx)
+            rng = np.random.default_rng(500 + layer_idx)
+            self._wv = rng.standard_normal((args.hidden_size, args.hidden_size)).astype(np.float32) * 0.05
 
         def input_layernorm(self, x: _FakeMlxArray) -> _FakeMlxArray:
             return x
 
         def __call__(self, x: _FakeMlxArray, mask: Any = None, cache: Any = None) -> _FakeMlxArray:
+            seq_len = int(x.shape[1])
+            cache_offset = int(getattr(cache, "offset", 0)) if cache is not None else 0
             call_log.append((self.layer_idx, self.is_linear, mask))
+            state["layer_calls"].append((self.layer_idx, seq_len, cache_offset))
             if self.is_linear and mask is not None:
                 raise TypeError(f"GatedDeltaNet does not accept non-None mask {mask!r}")
-            if not self.is_linear and mask != "causal":
+            if not self.is_linear and seq_len > 1 and mask != "causal":
                 raise AssertionError(f"Full-attention layer {self.layer_idx} expected causal mask, got {mask!r}")
-            return _FakeMlxArray(x._arr + np.float32(0.01 * (self.layer_idx + 1)))
+            if self.is_linear:
+                arr = x._arr.astype(np.float32)
+                prev = (
+                    cache.cache[0]._arr.astype(np.float32)
+                    if (cache is not None and cache.cache[0] is not None)
+                    else np.zeros((arr.shape[0], arr.shape[2]), dtype=np.float32)
+                )
+                out = np.empty_like(arr)
+                decay = np.float32(0.85)
+                bias = np.float32(0.01 * (self.layer_idx + 1))
+                for t in range(seq_len):
+                    prev = decay * prev + np.float32(0.15) * arr[:, t, :]
+                    out[:, t, :] = arr[:, t, :] + np.float32(0.1) * prev + bias
+                if cache is not None:
+                    cache.cache[0] = _FakeMlxArray(prev)
+                return _FakeMlxArray(out)
+            else:
+                attn = self.self_attn
+                assert attn is not None
+                batch = int(x.shape[0])
+                q_and_g = attn.q_proj(x).reshape(batch, seq_len, attn.num_attention_heads, -1)
+                q_raw, _ = mx_mod.split(q_and_g, 2, axis=-1)
+                q = attn.rope(attn.q_norm(q_raw).transpose(0, 2, 1, 3), offset=cache_offset)
+                k = attn.rope(
+                    attn.k_norm(
+                        attn.k_proj(x).reshape(batch, seq_len, attn.num_key_value_heads, attn.head_dim)
+                    ).transpose(0, 2, 1, 3),
+                    offset=cache_offset,
+                )
+                v = _FakeMlxArray(
+                    (x._arr @ self._wv).reshape(batch, seq_len, attn.num_key_value_heads, -1).transpose(0, 2, 1, 3)
+                )
+                if cache is not None:
+                    k, v = cache.update_and_fetch(k, v)
+                n_rep = attn.num_attention_heads // attn.num_key_value_heads
+                k_rep = np.repeat(k._arr, n_rep, axis=1)
+                v_rep = np.repeat(v._arr, n_rep, axis=1)
+                scores = np.matmul(q._arr, k_rep.transpose(0, 1, 3, 2)) * attn.scale
+                q_pos = np.arange(cache_offset, cache_offset + seq_len)[:, None]
+                k_pos = np.arange(k_rep.shape[2])[None, :]
+                scores = np.where(k_pos > q_pos, -1e9, scores)
+                scores = scores - np.max(scores, axis=-1, keepdims=True)
+                probs = np.exp(scores)
+                probs = probs / np.sum(probs, axis=-1, keepdims=True)
+                ctx = np.matmul(probs, v_rep).transpose(0, 2, 1, 3)
+                ctx_flat = ctx.mean(axis=2, keepdims=False) if ctx.shape[-1] == x.shape[-1] else x._arr * 0.0
+                return _FakeMlxArray(
+                    x._arr + np.float32(0.05) * ctx_flat + np.float32(0.01 * (self.layer_idx + 1))
+                )
 
     class FakeQwen3_5TextModel:
         def __init__(self, args: FakeTextModelArgs) -> None:
@@ -453,6 +557,7 @@ def _install_fake_mlx_stack(
         ("mlx_lm.layers.attention", attn_mod),
         ("mlx_lm.layers.recurrent", rec_mod),
         ("mlx_lm.models", types.ModuleType("mlx_lm.models")),
+        ("mlx_lm.models.cache", cache_mod),
         ("mlx_lm.models.qwen3_5", q35_pkg),
         ("mlx_lm.models.qwen3_5.config", cfg_mod),
         ("mlx_lm.models.qwen3_5.model", model_mod),
@@ -582,13 +687,15 @@ def test_mlx_backend_end_to_end_forward_capture_and_scoring(
         assert np.all(np.isneginf(logits[:, 0, 4:]))
         assert np.all(np.isfinite(logits[:, 1, :]))
 
-    h3 = backend.model.embed_tokens(backend._mx.array([input_ids], dtype=backend._mx.int32))._arr
+    h3 = backend.model.embed_tokens(backend._mx.array([input_ids], dtype=backend._mx.int32))
     for i in range(3):
-        h3 = h3 + np.float32(0.01 * (i + 1))
+        h3 = backend.model.layers[i](h3, mask=None, cache=None)
     attn3 = backend.model.layers[3].self_attn
-    q_and_g = (h3 @ attn3._wq).reshape(1, len(input_ids), 4, 8)
-    q_raw = np.split(q_and_g, 2, axis=-1)[0].transpose(0, 2, 1, 3)
-    k_raw = (h3 @ attn3._wk).reshape(1, len(input_ids), 2, 4).transpose(0, 2, 1, 3)
+    q_and_g = (h3._arr @ attn3._wq).reshape(1, len(input_ids), 4, 8)
+    q_raw = attn3.rope(_FakeMlxArray(np.split(q_and_g, 2, axis=-1)[0].transpose(0, 2, 1, 3)), offset=0)._arr
+    k_raw = attn3.rope(
+        _FakeMlxArray((h3._arr @ attn3._wk).reshape(1, len(input_ids), 2, 4).transpose(0, 2, 1, 3)), offset=0
+    )._arr
     k_rep = np.repeat(k_raw, 2, axis=1)
     expected_l3 = np.matmul(q_raw[:, :, cue_positions, :], k_rep.transpose(0, 1, 3, 2)) * attn3.scale
     expected_l3[:, :, 0, 4:] = -np.inf
@@ -633,3 +740,219 @@ def test_mlx_backend_rejects_unexpected_or_missing_weights(
     ckpt_weights.pop("model.language_model.layers.3.self_attn.q_norm.weight")
     with pytest.raises(RuntimeError, match="Missing required keys"):
         MlxQwen35Backend(model_id=str(snap_dir), max_depth=Depth.LOW)
+
+
+def test_mlx_truncate_config_yarn_scaling_across_families() -> None:
+    raw_q35 = {
+        "model_type": "qwen3_5",
+        "text_config": {
+            "model_type": "qwen3_5_text",
+            "num_hidden_layers": 24,
+            "max_position_embeddings": 262_144,
+            "layer_types": ["linear_attention", "linear_attention", "linear_attention", "full_attention"] * 6,
+            "rope_parameters": {"rope_type": "default", "rope_theta": 10_000_000.0},
+        },
+        "vision_config": {"depth": 12},
+    }
+    t35 = truncate_mlx_text_config(raw_q35, stop_layer=12, context_length=1_048_576)
+    assert t35["max_position_embeddings"] == 1_048_576
+    assert t35["rope_parameters"]["rope_type"] == "yarn"
+    assert t35["rope_parameters"]["factor"] == pytest.approx(4.0)
+    assert t35["rope_parameters"]["original_max_position_embeddings"] == 262_144
+
+    raw_q2 = {"model_type": "qwen2", "num_hidden_layers": 28, "max_position_embeddings": 32_768}
+    t2 = truncate_mlx_text_config(raw_q2, stop_layer=14, context_length=1_010_000)
+    assert t2["num_hidden_layers"] == 14
+    assert t2["max_position_embeddings"] == 1_010_000
+    assert t2["rope_scaling"]["rope_type"] == "yarn"
+    assert t2["rope_scaling"]["factor"] == pytest.approx(1_010_000 / 32_768)
+
+    raw_q3 = {"model_type": "qwen3", "num_hidden_layers": 36, "max_position_embeddings": 40_960}
+    t3 = truncate_mlx_text_config(raw_q3, stop_layer=18, context_length=1_048_576)
+    assert t3["num_hidden_layers"] == 18
+    assert t3["rope_scaling"]["rope_type"] == "yarn"
+    assert t3["rope_scaling"]["factor"] == pytest.approx(1_048_576 / 40_960)
+
+
+def test_mlx_backend_index_shard_selection_and_unsupported_arch(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    snap_dir, ckpt_weights = _make_local_checkpoint(tmp_path, num_layers=12)
+    weight_map = {}
+    for key in ckpt_weights:
+        if "layers.12." in key or "layers.13." in key or key == "lm_head.weight":
+            weight_map[key] = "model-00002-of-00002.safetensors"
+        else:
+            weight_map[key] = "model-00001-of-00002.safetensors"
+    (snap_dir / "model.safetensors.index.json").write_text(json.dumps({"weight_map": weight_map}))
+    (snap_dir / "model-00001-of-00002.safetensors").write_bytes(b"fake")
+    (snap_dir / "model.safetensors").unlink()
+
+    _install_fake_mlx_stack(monkeypatch, ckpt_weights, [])
+    import transformers
+
+    monkeypatch.setattr(transformers.AutoTokenizer, "from_pretrained", lambda *_a, **_kw: _FakeTokenizer())
+    backend = MlxQwen35Backend(
+        model_id=str(snap_dir),
+        max_depth=Depth.LOW,
+        context_length=1_048_576,
+        local_files_only=True,
+    )
+    assert backend.context_length == 1_048_576
+    assert backend.load_stats.loaded_shards == 1
+    assert backend.load_stats.total_shards == 2
+    assert backend.profile_for_depth(Depth.LOW).stop_layer == 12
+
+    q2_dir = tmp_path / "qwen2_local"
+    q2_dir.mkdir()
+    (q2_dir / "config.json").write_text(json.dumps({"model_type": "qwen2", "num_hidden_layers": 28}))
+    with pytest.raises(ValueError, match="qwen2"):
+        MlxQwen35Backend(model_id=str(q2_dir), max_depth=Depth.LOW)
+
+
+def test_mlx_backend_context_length_overflow_raises_value_error(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    snap_dir, ckpt_weights = _make_local_checkpoint(tmp_path, num_layers=12)
+    cfg_path = snap_dir / "config.json"
+    cfg = json.loads(cfg_path.read_text())
+    cfg["text_config"]["max_position_embeddings"] = 24
+    cfg_path.write_text(json.dumps(cfg))
+
+    _install_fake_mlx_stack(monkeypatch, ckpt_weights, [])
+    import transformers
+
+    monkeypatch.setattr(transformers.AutoTokenizer, "from_pretrained", lambda *_a, **_kw: _FakeTokenizer())
+    backend = MlxQwen35Backend(
+        model_id=str(snap_dir),
+        max_depth=Depth.LOW,
+        local_files_only=True,
+    )
+    assert backend.context_length == 24
+    profile = backend.profile_for_depth(Depth.LOW)
+    with pytest.raises(ValueError, match="--context-length"):
+        backend.score_prompt_detailed(
+            lines=["alpha beta gamma delta epsilon zeta eta theta"] * 4,
+            queries=["find the target line"],
+            profile=profile,
+            subtract_neutral=True,
+        )
+
+
+def test_mlx_chunked_prefix_prefill_and_cache_reuse_equivalence(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from spotlight_mini.prompt import encode_document_prefix
+
+    snap_dir, ckpt_weights = _make_local_checkpoint(tmp_path, num_layers=12)
+    call_log: list[tuple[int, bool, Any]] = []
+    fake_state = _install_fake_mlx_stack(monkeypatch, ckpt_weights, call_log)
+
+    import transformers
+
+    monkeypatch.setattr(transformers.AutoTokenizer, "from_pretrained", lambda *_a, **_kw: _FakeTokenizer())
+
+    backend_chunked = MlxQwen35Backend(
+        model_id=str(snap_dir),
+        max_depth=Depth.LOW,
+        local_files_only=True,
+        prefill_chunk_size=7,
+    )
+    profile = backend_chunked.profile_for_depth(Depth.LOW)
+    lines = [
+        "def authenticate_user(token, secret):",
+        "    return verify_hmac_signature(token, secret)",
+        "def render_csv(rows):",
+        "    return ','.join(rows)",
+        "def retry_with_backoff(attempt):",
+        "    return min(60, 2 ** attempt)",
+    ]
+    queries = ["hmac signature auth", "retry backoff policy"]
+
+    fake_state["layer_calls"].clear()
+    prefix_ids, _ = encode_document_prefix(backend_chunked.tokenizer, lines)
+    assert len(prefix_ids) > 7
+
+    prefix_cache, prefix_last_k = backend_chunked._prefill_prefix(prefix_ids, profile)
+    assert fake_state["layer_calls"], "expected prefill calls"
+    assert all(seq_len <= 7 for _, seq_len, _ in fake_state["layer_calls"])
+    assert max(offset for _, _, offset in fake_state["layer_calls"]) > 0
+    assert prefix_last_k[11].shape[2] == len(prefix_ids)
+
+    before_l3_offset = prefix_cache[3].offset
+    before_l3_keys = np.array(prefix_cache[3].keys._arr, copy=True)
+    before_l0_ssm = np.array(prefix_cache[0].cache[0]._arr, copy=True)
+
+    resp_cached, ph_cached = backend_chunked.score_prompt_detailed(
+        lines=lines,
+        queries=queries,
+        profile=profile,
+        subtract_neutral=True,
+        use_prefix_cache=True,
+    )
+    resp_uncached, ph_uncached = backend_chunked.score_prompt_detailed(
+        lines=lines,
+        queries=queries,
+        profile=profile,
+        subtract_neutral=True,
+        use_prefix_cache=False,
+    )
+    for q_idx in range(len(queries)):
+        max_diff = max(abs(a - b) for a, b in zip(resp_cached.scores[q_idx], resp_uncached.scores[q_idx]))
+        assert max_diff < 1e-4, f"MLX chunked cache vs uncached diverged by {max_diff}"
+        assert ph_cached is not None and ph_uncached is not None
+        assert float(np.max(np.abs(ph_cached[q_idx] - ph_uncached[q_idx]))) < 1e-4
+
+    _ = backend_chunked._run_suffix_with_cache(
+        [10, 11, 12], [1, 2], len(prefix_ids), prefix_cache, prefix_last_k, profile, copy_cache=True
+    )
+    _ = backend_chunked._run_suffix_with_cache(
+        [13, 14, 15, 16], [2, 3], len(prefix_ids), prefix_cache, prefix_last_k, profile, copy_cache=True
+    )
+    assert prefix_cache[3].offset == before_l3_offset
+    np.testing.assert_array_equal(prefix_cache[3].keys._arr, before_l3_keys)
+    np.testing.assert_array_equal(prefix_cache[0].cache[0]._arr, before_l0_ssm)
+
+
+def test_mlx_empty_prefix_skips_prefix_cache_without_crash(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import transformers
+    import spotlight_mini.backends.mlx_backend as mlx_mod
+    from spotlight_mini.prompt import TokenLineMap
+
+    snap_dir, ckpt_weights = _make_local_checkpoint(tmp_path, num_layers=12)
+    _install_fake_mlx_stack(monkeypatch, ckpt_weights, [])
+    monkeypatch.setattr(transformers.AutoTokenizer, "from_pretrained", lambda *_a, **_kw: _FakeTokenizer())
+
+    backend = MlxQwen35Backend(
+        model_id=str(snap_dir),
+        max_depth=Depth.LOW,
+        local_files_only=True,
+    )
+    profile = backend.profile_for_depth(Depth.LOW)
+
+    monkeypatch.setattr(
+        mlx_mod,
+        "encode_document_prefix",
+        lambda *_a, **_kw: ([], TokenLineMap(token_to_line=[], doc_token_end=0, num_lines=0)),
+    )
+
+    prefill_called = False
+
+    def fail_prefill(*_a: Any, **_kw: Any) -> Any:
+        nonlocal prefill_called
+        prefill_called = True
+        raise AssertionError("_prefill_prefix must not be called when prefix_len == 0")
+
+    monkeypatch.setattr(backend, "_prefill_prefix", fail_prefill)
+
+    resp, _ = backend.score_prompt_detailed(
+        lines=[],
+        queries=["first query", "second query"],
+        profile=profile,
+        subtract_neutral=True,
+        use_prefix_cache=True,
+    )
+    assert not prefill_called, "_prefill_prefix should not run for empty prefix"
+    assert resp.scores == [[], []]

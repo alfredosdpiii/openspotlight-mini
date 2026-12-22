@@ -1,8 +1,8 @@
 # openspotlight-mini
 
-`openspotlight-mini` (Python package `spotlight_mini`, CLI `spotlight`) is a standalone attention-highlighting CLI, HTTP server, and benchmark powered by truncated `Qwen/Qwen3.5-2B-Base`.
+`openspotlight-mini` (Python package `spotlight_mini`, CLI `spotlight`) is a standalone attention-highlighting CLI, HTTP server, and benchmark with multi-model 1M-context support.
 
-Instead of generating text, `spotlight-mini` runs a single prefill pass with zero output tokens and reads query-to-context attention directly from the full-attention layers (`3, 7, 11, 15, 19, 23`). `Qwen3.5-2B-Base` has a 262,144-token native context window and uses a 3:1 hybrid layout of GatedDeltaNet linear-attention layers and full-attention layers. At safetensors load time, `spotlight-mini` skips unused vision weights (`model.visual.*`), multi-token prediction weights (`mtp.*`), `lm_head`, and all decoder layers above the configured depth.
+Instead of generating text, `spotlight-mini` runs a single prefill pass with zero output tokens and reads query-to-context attention directly from selected full-attention layers. It supports `Qwen3.5` hybrid models (`qwen3_5_text`), `Qwen4` MoE and dense hybrid models (`qwen4_moe_text`, `qwen4_text`), `Qwen2.5-1M` models (`qwen2`), and `Qwen3` models (`qwen3`). At safetensors load time, `spotlight-mini` uses index-aware partial shard selection to download and load only the shards required for the requested depth, skipping unused vision weights (`model.visual.*`), multi-token prediction weights (`mtp.*`), `lm_head`, and decoder layers above the configured depth (and assembling sharded Qwen4 PLE `ngram_embedding` tables on CPU).
 
 For full methodology, ablations, per-head diagnostics, and failure analysis, read [PAPER.md](PAPER.md).
 
@@ -28,11 +28,33 @@ uv sync --extra mlx
 uv pip install -e . --no-deps
 ```
 
-Passing `--backend auto` selects `mlx` on Apple Silicon macOS when `mlx` and `mlx-lm` are installed, and falls back to `torch` on Linux and other platforms.
+Passing `--backend auto` is model-aware: it selects `mlx` on Apple Silicon macOS (when `mlx` and `mlx-lm` are installed) for `qwen3_5_text` models, and selects `torch` for other architectures (`qwen4_moe_text`, `qwen4_text`, `qwen2`, `qwen3`) as well as Linux and other platforms.
+
+## Model presets and 1M context
+
+Pass a preset name or any compatible Hugging Face model ID to `--model`. Setting `--context-length` above a model's native `max_position_embeddings` enables YaRN rotary scaling.
+
+| Preset | Model ID | Architecture | Target context |
+| --- | --- | --- | ---: |
+| `qwen3.5-2b` | `Qwen/Qwen3.5-2B-Base` | `qwen3_5_text` | Native (262,144) |
+| `qwen3.5-2b-1m` | `Qwen/Qwen3.5-2B-Base` | `qwen3_5_text` | 1,048,576 (YaRN 4x) |
+| `qwen3.5-4b-1m` | `Qwen/Qwen3.5-4B-Base` | `qwen3_5_text` | 1,048,576 (YaRN 4x) |
+| `qwen3.5-9b-1m` | `Qwen/Qwen3.5-9B-Base` | `qwen3_5_text` | 1,048,576 (YaRN 4x) |
+| `qwen4-35b-a3b` | `Qwen/Qwen4-35B-A3B` | `qwen4_moe_text` | Native (1,048,576) |
+| `qwen4-35b-a3b-1m` | `Qwen/Qwen4-35B-A3B` | `qwen4_moe_text` | 1,048,576 |
+| `qwen2.5-7b-1m` | `Qwen/Qwen2.5-7B-Instruct-1M` | `qwen2` | 1,010,000 |
+| `qwen2.5-14b-1m` | `Qwen/Qwen2.5-14B-Instruct-1M` | `qwen2` | 1,010,000 |
+
+When a checkpoint ships a `model.safetensors.index.json`, `spotlight-mini` downloads only the shards containing tensors needed up to the requested depth. For example, at `low` depth, `Qwen/Qwen4-35B-A3B` downloads `24/33` shards (`28/33` at `med`, `32/33` at `high`, `33/33` at `max`), `Qwen2.5-7B-Instruct-1M` downloads `2/4` shards, and `Qwen2.5-14B-Instruct-1M` downloads `4/8` shards.
 
 ## Depth profiles
 
-The `low` profile loads only the first 12 layers and skips 472 of 632 checkpoint tensors. The `med` and `high` profiles load 16 and 20 layers respectively. Measured load figures below come from Linux CPU (`bf16`, `Qwen/Qwen3.5-2B-Base`) in [bench/results_qwen35_2b_cpu.json](bench/results_qwen35_2b_cpu.json).
+Depth profiles (`low`, `med`, `high`, `max`) are computed dynamically from each model's `config.json`:
+
+- **Hybrid models (`qwen3_5_text`, `qwen4_moe_text`, `qwen4_text`):** `low`, `med`, `high`, and `max` take `1/2`, `2/3`, `5/6`, and `1/1` of the model's full-attention layers, stopping right after the last selected full-attention layer. For 24-layer `Qwen/Qwen3.5-2B-Base`, this yields 12, 16, 20, and 24 layers with read layers `[3, 7, 11]`, `[3, 7, 11, 15]`, `[3, 7, 11, 15, 19]`, and `[3, 7, 11, 15, 19, 23]`. For 40-layer `Qwen/Qwen4-35B-A3B` (10 full-attention layers), `low` stops at 20 layers with read layers `[3, 7, 11, 15, 19]`.
+- **Full-attention models (`qwen2`, `qwen3`):** `low`, `med`, `high`, and `max` stop at 50%, 67%, 83%, and 100% of decoder layers and read attention from an evenly spaced band in the upper two-thirds of the loaded stack (3 to 6 read layers, always including the stop layer).
+
+Measured load figures below come from Linux CPU (`bf16`, `Qwen/Qwen3.5-2B-Base`) in [bench/results_qwen35_2b_cpu.json](bench/results_qwen35_2b_cpu.json).
 
 | Depth | Layers loaded | Full-attention read layers | Loaded tensors | Loaded params | Skipped tensors | Measured peak RSS (Linux CPU bf16) |
 | --- | ---: | --- | ---: | ---: | ---: | ---: |
@@ -53,17 +75,20 @@ spotlight spot --query "timing attack in signature verification" --depth low --s
 cat pytest.log | spotlight spot --query "why did invoice generation fail" --subtract-neutral --limit 10
 cat pytest.log | spotlight spot --query "why did invoice generation fail" --subtract-neutral --json
 
+# Run with a 1M preset and bounded chunked prefix prefill
+spotlight spot --model qwen3.5-2b-1m --prefill-chunk-size 4096 --query "needle key" long_log.txt
+
 # Fold low-scoring lines to fit inside a token budget with a neighbor halo
 cat transcript.txt | spotlight fold --query "mandated network port and security" --max-tokens 600 --halo 2 --subtract-neutral
 
 # Start the local HTTP server
-spotlight serve --host 127.0.0.1 --port 8765 --backend auto --max-depth low --model Qwen/Qwen3.5-2B-Base
+spotlight serve --host 127.0.0.1 --port 8765 --backend auto --max-depth low --model qwen3.5-2b-1m
 
 # Run the benchmark suite and save results as JSON
 spotlight bench --depths low,med,max --out bench-results.json
 ```
 
-All four subcommands accept `--backend {auto,torch,mlx}`, `--model`, `--cue-mode`, and `--local-files-only`. The `spot`, `fold`, and `bench` commands also accept `--pooling {max,top_k_mean}` and `--top-k` (default `3`).
+All four subcommands accept `--backend {auto,torch,mlx}`, `--model` (preset or HF ID), `--context-length`, `--prefill-chunk-size` (default `4096`), `--cue-mode`, and `--local-files-only`. The `spot`, `fold`, and `bench` commands also accept `--pooling {max,top_k_mean}` and `--top-k` (default `3`).
 
 ## HTTP API
 
@@ -71,7 +96,7 @@ The server exposes two endpoints.
 
 ### `GET /health`
 
-Returns server status, active backend name, device, model ID, and loaded layer count.
+Returns server status, active backend name, device, model ID, loaded layer count, `architecture`, `context_length`, and `load_stats` (including `loaded_shards` and `total_shards` when available).
 
 ```bash
 curl -s http://127.0.0.1:8765/health
@@ -91,8 +116,12 @@ Request fields:
 - `subtract_neutral` (optional, default `false`): subtract attention from the neutral query `"general overview of the document"`.
 - `head_weights` (optional, default `null`): map from layer index string to per-head float weight list.
 
+Prompts exceeding the loaded model's effective `context_length` return HTTP `400` with a JSON `error` field explaining the token count and `--context-length` option.
+
 ```bash
-curl -s -X POST http://127.0.0.1:8765/v1/spotlight   -H "Content-Type: application/json"   -d '{
+curl -s -X POST http://127.0.0.1:8765/v1/spotlight \
+  -H "Content-Type: application/json" \
+  -d '{
     "lines": ["import os", "def verify_token(tok, sig): return tok == sig"],
     "queries": ["timing vulnerability checking signatures"],
     "depth": "low",
@@ -124,6 +153,14 @@ All numbers below are measured on a Linux CPU (`bf16`, `Qwen/Qwen3.5-2B-Base`, m
 | `max` (24L) neutral-sub | 0.8654 | 0.8397 | 0.9298 | 0.7857 | 0.5952 | 4,526.5 | 171.7 |
 | `max` (24L) LOOCV heads | 0.8847 | 0.8693 | 0.9233 | 0.7857 | 0.5952 | 4,526.5 | 171.7 |
 
+### Live 1M-context check (`qwen3.5-2b-1m`)
+
+Reproducible check via [bench/check_1m.py](bench/check_1m.py), saved in [bench/results_qwen35_2b_1m_cpu.json](bench/results_qwen35_2b_1m_cpu.json) (Linux CPU, `bfloat16`, `qwen3.5-2b-1m`, YaRN 4x, `1,048,576` context):
+
+- Truncated 12-layer (`low`) load completed in `2.118 s` (160 loaded tensors, 1,195,191,200 params, 472 skipped tensors).
+- On a 6,886-token multi-chunk needle test (6,865 prefix tokens across 160 lines), `prefill_chunk_size=1024` ran in `68.921 s` vs `84.641 s` for `prefill_chunk_size=16384`, with max score diff `0.000000` and the needle ranked `#1` (`1.000000`) in both runs.
+- Rotary embeddings (`cos` and `sin`) remained finite at position `1,048,575`.
+
 ### Anonymized coding-agent tool outputs
 
 To test folding on real coding-agent transcripts, we ran `low` depth with `subtract_neutral=True` on four queries over three anonymized tool outputs on Linux CPU (`bf16`, 0.475 s model load).
@@ -139,12 +176,13 @@ To test folding on real coding-agent transcripts, we ran `low` depth with `subtr
 
 - **`O(H * C * N)` attention extraction.** Both backends compute query-to-prefix logits only for the `C` cue tokens against the `N` prefix keys across `H` heads, avoiding an `N x N` attention matrix and keeping attention capture linear in document length.
 - **Sink-aware softmax masking.** Softmax runs over the full causal prefix including BOS and framing tokens so attention sinks stay in the denominator, and unmapped tokens are zeroed afterward before line pooling.
-- **Shared prefix cache reuse.** In the PyTorch backend, `DynamicCache` prefills the document once and clones the cached prefix state per query and neutral query, keeping `subtract_neutral=True` within 98 to 171 ms of single-query latency on CPU.
-- **Upstream `mlx-lm` Qwen3.5 parity.** The MLX backend matches `ml-explore/mlx-lm` module paths (`Qwen3_5TextModel`, `TextModelArgs`), transposes Hugging Face `conv1d.weight` tensors with `moveaxis(2, 1)`, applies the `+1.0` RMSNorm weight offset only to `input_layernorm`, `post_attention_layernorm`, `q_norm`, `k_norm`, and `norm` (excluding `linear_attn.norm` which uses `Qwen3NextRMSNormGated`), preserves `linear_attn.A_log` in `float32`, and dispatches `ssm_mask` to linear layers and `fa_mask` to full-attention layers.
+- **Chunked prefix prefill and cache reuse.** Both backends prefill the document in `--prefill-chunk-size` chunks once and clone the cached prefix state per query and neutral query (`DynamicCache` in PyTorch; `KVCache` + `ArraysCache` in MLX), keeping `subtract_neutral=True` within 98 to 171 ms of single-query latency on CPU.
+- **Index-aware partial shard loading.** When a safetensors index is present, both backends fetch and read only the shards containing weights for layers `0..stop_layer-1`, and the PyTorch backend reassembles sharded Qwen4 PLE `ngram_embedding` tables on CPU.
+- **Upstream `mlx-lm` Qwen3.5 parity.** The MLX backend uses upstream `mlx_lm.models.qwen3_5.model.Qwen3_5TextModel` with HF-to-MLX Conv1d transposition, `(1 + weight)` RMSNorm offset, `q_proj` gate splitting, chunked prefix prefill with `KVCache`/`ArraysCache` reuse, and causal attention capture on full-attention layers.
 
 ## Testing
 
-The test suite contains 27 tests covering core scoring math, `TokenLineMap` alignment, fold planning, CLI and HTTP endpoints, PyTorch selective loading and prefix-cache equivalence, fake-MLX contract parity, and a deterministic 10,000-operation stateful property fuzzer across 50 seeds.
+The test suite contains 51 tests covering core scoring math, `TokenLineMap` alignment, fold planning, CLI and HTTP endpoints, dynamic multi-model depth profiles (including `Qwen4` MoE/dense and cached `Qwen/Qwen4-35B-A3B` 24/33 shard selection), YaRN 1M RoPE scaling, PyTorch selective loading (including sharded CPU `ngram_embedding` assembly and PLE single-execution checks), model-aware `--backend auto` routing, fake-MLX chunked prefix-cache equivalence and overflow checks, and a deterministic 10,000-operation stateful property fuzzer across 50 seeds.
 
 ```bash
 .venv/bin/pytest -v

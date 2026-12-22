@@ -31,3 +31,4 @@ packages = ["src/spotlight_mini"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["src"]

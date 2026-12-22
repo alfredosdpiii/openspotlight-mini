@@ -1,0 +1,49 @@
+{
+  "requested_model": "qwen3.5-2b-1m",
+  "model_id": "Qwen/Qwen3.5-2B-Base",
+  "architecture": "qwen3_5_text",
+  "context_length": 1048576,
+  "depth": "low",
+  "stop_layer": 12,
+  "read_layers": [
+    3,
+    7,
+    11
+  ],
+  "device": "cpu",
+  "dtype": "torch.bfloat16",
+  "load_time_s": 2.118,
+  "load_stats": {
+    "loaded_layers": 12,
+    "loaded_tensors": 160,
+    "loaded_params": 1195191200,
+    "skipped_tensors": 472,
+    "skipped_visual": 297,
+    "skipped_mtp": 15,
+    "skipped_upper_layers": 159,
+    "skipped_other": 1,
+    "loaded_shards": 1,
+    "total_shards": 1
+  },
+  "needle_test": {
+    "num_lines": 160,
+    "needle_line_index": 96,
+    "prefix_tokens": 6865,
+    "tokens_read": 6886,
+    "chunked_prefill_chunk_size": 1024,
+    "single_prefill_chunk_size": 16384,
+    "chunked_latency_s": 68.921,
+    "single_latency_s": 84.641,
+    "max_score_diff": 0.0,
+    "needle_rank_chunked": 1,
+    "needle_rank_single": 1,
+    "needle_score_chunked": 1.0,
+    "top_score_chunked": 1.0
+  },
+  "rope_1m_check": {
+    "position": 1048575,
+    "cos_finite": true,
+    "sin_finite": true,
+    "all_finite": true
+  }
+}

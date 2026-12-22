@@ -4,6 +4,7 @@ import json
 import resource
 import time
 from dataclasses import asdict
+from enum import Enum
 from pathlib import Path
 from typing import Any, Sequence
 
@@ -21,10 +22,10 @@ from spotlight_mini.scoring import (
 )
 from spotlight_mini.types import (
     DEFAULT_MODEL_ID,
-    DEPTH_PROFILES,
     Depth,
     LinePooling,
-    get_depth_profile,
+    depth_rank,
+    resolve_backend_depth_profile,
 )
 
 
@@ -126,6 +127,8 @@ def run_benchmark(
     cue_mode: str = "query_and_cue",
     local_files_only: bool = False,
     backend: Any | None = None,
+    context_length: int | None = None,
+    prefill_chunk_size: int = 4096,
 ) -> dict[str, Any]:
     path = cases_path or default_cases_path()
     cases: list[dict[str, Any]] = json.loads(path.read_text())
@@ -139,7 +142,7 @@ def run_benchmark(
         for case in cases
     ]
 
-    max_depth = max(depths, key=lambda d: DEPTH_PROFILES[d].stop_layer)
+    max_depth = max(depths, key=depth_rank)
     if backend is None:
         backend = create_backend(
             backend=backend_name,
@@ -147,13 +150,18 @@ def run_benchmark(
             max_depth=max_depth,
             cue_mode=cue_mode,
             local_files_only=local_files_only,
+            context_length=context_length,
+            prefill_chunk_size=prefill_chunk_size,
         )
 
     load_stats = asdict(backend.load_stats) if hasattr(backend, "load_stats") else None
+    raw_arch = getattr(backend, "architecture", None)
+    architecture = raw_arch.value if isinstance(raw_arch, Enum) else (str(raw_arch) if raw_arch is not None else None)
+    resolved_context_length = getattr(backend, "context_length", None)
 
     depth_results: dict[str, Any] = {}
     for depth in depths:
-        profile = get_depth_profile(depth)
+        profile = resolve_backend_depth_profile(backend, depth)
         raw_rows: list[dict[str, Any]] = []
         neut_rows: list[dict[str, Any]] = []
 
@@ -309,6 +317,8 @@ def run_benchmark(
 
     return {
         "model": backend.model_id,
+        "architecture": architecture,
+        "context_length": resolved_context_length,
         "backend": backend.backend_name,
         "device": backend.device,
         "pooling": pooling.value,

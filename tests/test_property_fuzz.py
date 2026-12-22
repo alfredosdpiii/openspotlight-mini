@@ -12,7 +12,18 @@ from spotlight_mini.scoring import (
     normalize_scores,
     softmax_and_mask_prefix,
 )
-from spotlight_mini.types import Fold, Keep, LinePooling, TokenLineMap
+from spotlight_mini.backends.torch_backend import should_keep_torch_weight_key
+from spotlight_mini.types import (
+    Depth,
+    Fold,
+    Keep,
+    LinePooling,
+    ModelArchitecture,
+    TokenLineMap,
+    build_depth_profiles,
+    parse_model_spec,
+    select_required_safetensors_files,
+)
 
 
 def _random_lines(rng: random.Random, n_lines: int) -> list[str]:
@@ -43,21 +54,18 @@ def _random_token_offsets(rng: random.Random, prefix_len: int, suffix_len: int) 
 
 
 def test_deterministic_stateful_property_fuzz_10k_ops_50_seeds() -> None:
-    # 50 seeds x 220 randomized ops = 11,000 stateful operations
     num_seeds = 50
     ops_per_seed = 220
     total_ops = 0
 
     for seed in range(num_seeds):
         rng = random.Random(seed + 1337)
-        # Stateful session accumulator across ops in this seed
         lines = _random_lines(rng, rng.randint(1, 25))
         for _ in range(ops_per_seed):
-            op = rng.randrange(5)
+            op = rng.randrange(8)
             total_ops += 1
 
             if op == 0:
-                # Mutate document lines (append, edit, delete, or reset)
                 action = rng.randrange(4)
                 if action == 0 and len(lines) < 60:
                     lines.append("".join(rng.choice("xyz_123 ") for _ in range(rng.randint(0, 40))))
@@ -150,7 +158,7 @@ def test_deterministic_stateful_property_fuzz_10k_ops_50_seeds() -> None:
                     assert cursor == len(lines)
                     assert kept_tokens <= max_tokens
 
-            else:
+            elif op == 4:
                 # Normalization & BM25 bounds / all-zero stability
                 raw = [rng.choice([0.0, -0.5, rng.uniform(0.0, 100.0)]) for _ in range(rng.randint(0, 30))]
                 normed = normalize_scores(raw)
@@ -163,5 +171,111 @@ def test_deterministic_stateful_property_fuzz_10k_ops_50_seeds() -> None:
                 bm = bm25_score_lines(lines, q)
                 assert len(bm) == len(lines)
                 assert all(math.isfinite(x) and 0.0 <= x <= 1.0 for x in bm)
+
+            elif op == 5:
+                # build_depth_profiles invariants across random hybrid and full-attention layer counts
+                n_layers = rng.randint(1, 96)
+                is_hybrid = rng.random() < 0.5 and n_layers >= 2
+                if is_hybrid:
+                    k_fa = rng.randint(1, n_layers - 1)
+                    fa_layers = sorted(rng.sample(range(n_layers), k_fa))
+                else:
+                    fa_layers = None
+                profiles = build_depth_profiles(n_layers, fa_layers)
+                prev_stop = 0
+                fa_set = set(fa_layers) if fa_layers is not None else set(range(n_layers))
+                for d in (Depth.LOW, Depth.MED, Depth.HIGH, Depth.MAX):
+                    prof = profiles[d]
+                    assert 1 <= prof.stop_layer <= n_layers
+                    assert prof.stop_layer >= prev_stop
+                    prev_stop = prof.stop_layer
+                    rl = prof.read_layers
+                    assert len(rl) >= 1
+                    assert rl == tuple(sorted(set(rl)))
+                    assert rl[-1] == prof.stop_layer - 1
+                    assert all(0 <= l < prof.stop_layer and l in fa_set for l in rl)
+                    if not is_hybrid:
+                        if prof.stop_layer <= 4:
+                            assert rl == tuple(range(prof.stop_layer))
+                        else:
+                            assert 3 <= len(rl) <= 6
+                            assert rl[0] >= prof.stop_layer // 3
+
+            elif op == 6:
+                # parse_model_spec invariants across supported families & native vs YaRN scaling
+                arch_choice = rng.choice(
+                    ["qwen3_5_text", "qwen3_5", "qwen4_moe_text", "qwen4_moe", "qwen4_text", "qwen4", "qwen2", "qwen3"]
+                )
+                n_layers = rng.randint(4, 64)
+                native_ctx = rng.choice([4096, 32768, 40960, 262144, 1010000, 1_048_576])
+                req_ctx = rng.choice([None, native_ctx // 2, native_ctx, native_ctx * 2, 1_048_576])
+                if arch_choice in ("qwen3_5_text", "qwen3_5", "qwen4_moe_text", "qwen4_moe", "qwen4_text", "qwen4"):
+                    layer_types = [
+                        "full_attention" if (i + 1) % 4 == 0 or i == n_layers - 1 else "linear_attention"
+                        for i in range(n_layers)
+                    ]
+                    if arch_choice in ("qwen3_5_text", "qwen3_5"):
+                        inner_type = "qwen3_5_text"
+                        expected_arch = ModelArchitecture.QWEN3_5_TEXT
+                    elif arch_choice in ("qwen4_moe_text", "qwen4_moe"):
+                        inner_type = "qwen4_moe_text"
+                        expected_arch = ModelArchitecture.QWEN4_MOE_TEXT
+                    else:
+                        inner_type = "qwen4_text"
+                        expected_arch = ModelArchitecture.QWEN4_TEXT
+                    raw_cfg = {
+                        "model_type": arch_choice,
+                        "text_config": {
+                            "model_type": inner_type,
+                            "num_hidden_layers": n_layers,
+                            "max_position_embeddings": native_ctx,
+                            "layer_types": layer_types,
+                        },
+                    }
+                else:
+                    raw_cfg = {
+                        "model_type": arch_choice,
+                        "num_hidden_layers": n_layers,
+                        "max_position_embeddings": native_ctx,
+                    }
+                    expected_arch = ModelArchitecture.QWEN2 if arch_choice == "qwen2" else ModelArchitecture.QWEN3
+
+                spec = parse_model_spec(raw_cfg, f"test/{arch_choice}", context_length=req_ctx)
+                assert spec.architecture == expected_arch
+                assert spec.num_hidden_layers == n_layers
+                if req_ctx is not None and req_ctx > native_ctx:
+                    assert spec.context.rope_type == "yarn"
+                    assert spec.context.effective_context_length == req_ctx
+                    assert spec.context.factor == req_ctx / native_ctx
+                else:
+                    assert spec.context.rope_type == "native"
+                    assert spec.context.effective_context_length == native_ctx
+                    assert spec.context.factor == 1.0
+
+            elif op == 7:
+                # select_required_safetensors_files subset/monotonicity/completeness invariants
+                n_layers = rng.randint(4, 48)
+                n_shards = rng.randint(1, 8)
+                weight_map: dict[str, str] = {"model.embed_tokens.weight": f"model-00001-of-0000{n_shards}.safetensors"}
+                for l_idx in range(n_layers):
+                    s_idx = 1 + min(n_shards - 1, (l_idx * n_shards) // n_layers)
+                    weight_map[f"model.layers.{l_idx}.self_attn.q_proj.weight"] = (
+                        f"model-0000{s_idx}-of-0000{n_shards}.safetensors"
+                    )
+                weight_map["model.norm.weight"] = f"model-0000{n_shards}-of-0000{n_shards}.safetensors"
+                weight_map["lm_head.weight"] = f"model-0000{n_shards}-of-0000{n_shards}.safetensors"
+                stop_lo = rng.randint(1, n_layers)
+                stop_hi = rng.randint(stop_lo, n_layers)
+                req_lo, tot_lo = select_required_safetensors_files(
+                    {"weight_map": weight_map}, stop_lo, should_keep_torch_weight_key
+                )
+                req_hi, tot_hi = select_required_safetensors_files(
+                    {"weight_map": weight_map}, stop_hi, should_keep_torch_weight_key
+                )
+                assert tot_lo == tot_hi == len(set(weight_map.values()))
+                assert req_lo == sorted(set(req_lo))
+                assert set(req_lo).issubset(set(req_hi))
+                assert len(req_hi) <= tot_hi
+                assert f"model-00001-of-0000{n_shards}.safetensors" in req_lo
 
     assert total_ops >= 10_000

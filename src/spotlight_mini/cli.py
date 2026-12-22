@@ -11,7 +11,19 @@ from spotlight_mini.backends import create_backend
 from spotlight_mini.bench import default_cases_path, format_benchmark_table, run_benchmark
 from spotlight_mini.scoring import build_fold_plan, render_folded
 from spotlight_mini.server import SpotlightServer
-from spotlight_mini.types import DEFAULT_MODEL_ID, Depth, LinePooling, get_depth_profile
+from spotlight_mini.types import (
+    DEFAULT_MODEL_ID,
+    MODEL_PRESETS,
+    Depth,
+    LinePooling,
+    resolve_backend_depth_profile,
+)
+
+_MODEL_HELP = (
+    "Hugging Face model ID, local path, or preset ("
+    + ", ".join(MODEL_PRESETS)
+    + ")"
+)
 
 
 def _read_input_lines(file_arg: str | None) -> list[str]:
@@ -25,7 +37,7 @@ def _read_input_lines(file_arg: str | None) -> list[str]:
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="spotlight",
-        description="Spotlight attention-highlighting CLI and HTTP server powered by Qwen3.5-2B-Base.",
+        description="Spotlight attention-highlighting CLI and HTTP server with 1M-context multi-model support.",
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
@@ -34,7 +46,9 @@ def _build_parser() -> argparse.ArgumentParser:
     p_serve.add_argument("--port", type=int, default=8765)
     p_serve.add_argument("--backend", choices=["auto", "torch", "mlx"], default="auto")
     p_serve.add_argument("--max-depth", choices=[d.value for d in Depth], default=Depth.LOW.value)
-    p_serve.add_argument("--model", default=DEFAULT_MODEL_ID)
+    p_serve.add_argument("--model", default=DEFAULT_MODEL_ID, help=_MODEL_HELP)
+    p_serve.add_argument("--context-length", type=int, default=None, help="Target context length (enables YaRN when above native)")
+    p_serve.add_argument("--prefill-chunk-size", type=int, default=4096, help="Tokens per prefix prefill chunk")
     p_serve.add_argument("--cue-mode", default="query_and_cue")
     p_serve.add_argument("--local-files-only", action="store_true")
 
@@ -45,7 +59,9 @@ def _build_parser() -> argparse.ArgumentParser:
     p_spot.add_argument("--top-k", type=int, default=3)
     p_spot.add_argument("--subtract-neutral", action="store_true")
     p_spot.add_argument("--backend", choices=["auto", "torch", "mlx"], default="auto")
-    p_spot.add_argument("--model", default=DEFAULT_MODEL_ID)
+    p_spot.add_argument("--model", default=DEFAULT_MODEL_ID, help=_MODEL_HELP)
+    p_spot.add_argument("--context-length", type=int, default=None, help="Target context length (enables YaRN when above native)")
+    p_spot.add_argument("--prefill-chunk-size", type=int, default=4096, help="Tokens per prefix prefill chunk")
     p_spot.add_argument("--cue-mode", default="query_and_cue")
     p_spot.add_argument("--local-files-only", action="store_true")
     p_spot.add_argument("--limit", type=int, default=10, help="Number of top lines to print in text mode")
@@ -61,7 +77,9 @@ def _build_parser() -> argparse.ArgumentParser:
     p_fold.add_argument("--top-k", type=int, default=3)
     p_fold.add_argument("--subtract-neutral", action="store_true")
     p_fold.add_argument("--backend", choices=["auto", "torch", "mlx"], default="auto")
-    p_fold.add_argument("--model", default=DEFAULT_MODEL_ID)
+    p_fold.add_argument("--model", default=DEFAULT_MODEL_ID, help=_MODEL_HELP)
+    p_fold.add_argument("--context-length", type=int, default=None, help="Target context length (enables YaRN when above native)")
+    p_fold.add_argument("--prefill-chunk-size", type=int, default=4096, help="Tokens per prefix prefill chunk")
     p_fold.add_argument("--cue-mode", default="query_and_cue")
     p_fold.add_argument("--local-files-only", action="store_true")
     p_fold.add_argument("file", nargs="?", default=None)
@@ -73,7 +91,9 @@ def _build_parser() -> argparse.ArgumentParser:
     p_bench.add_argument("--pooling", choices=[p.value for p in LinePooling], default=LinePooling.TOP_K_MEAN.value)
     p_bench.add_argument("--top-k", type=int, default=3)
     p_bench.add_argument("--backend", choices=["auto", "torch", "mlx"], default="auto")
-    p_bench.add_argument("--model", default=DEFAULT_MODEL_ID)
+    p_bench.add_argument("--model", default=DEFAULT_MODEL_ID, help=_MODEL_HELP)
+    p_bench.add_argument("--context-length", type=int, default=None, help="Target context length (enables YaRN when above native)")
+    p_bench.add_argument("--prefill-chunk-size", type=int, default=4096, help="Tokens per prefix prefill chunk")
     p_bench.add_argument("--cue-mode", default="query_and_cue")
     p_bench.add_argument("--local-files-only", action="store_true")
 
@@ -88,6 +108,8 @@ def _cmd_serve(args: argparse.Namespace) -> int:
         max_depth=max_depth,
         cue_mode=args.cue_mode,
         local_files_only=args.local_files_only,
+        context_length=args.context_length,
+        prefill_chunk_size=args.prefill_chunk_size,
     )
     server = SpotlightServer((args.host, args.port), backend=backend)
     print(
@@ -115,11 +137,13 @@ def _cmd_spot(args: argparse.Namespace) -> int:
         max_depth=depth,
         cue_mode=args.cue_mode,
         local_files_only=args.local_files_only,
+        context_length=args.context_length,
+        prefill_chunk_size=args.prefill_chunk_size,
     )
     resp = backend.score_prompt(
         lines=lines,
         queries=[args.query],
-        profile=get_depth_profile(depth),
+        profile=resolve_backend_depth_profile(backend, depth),
         pooling=pooling,
         top_k=args.top_k,
         subtract_neutral=args.subtract_neutral,
@@ -145,11 +169,13 @@ def _cmd_fold(args: argparse.Namespace) -> int:
         max_depth=depth,
         cue_mode=args.cue_mode,
         local_files_only=args.local_files_only,
+        context_length=args.context_length,
+        prefill_chunk_size=args.prefill_chunk_size,
     )
     resp = backend.score_prompt(
         lines=lines,
         queries=[args.query],
-        profile=get_depth_profile(depth),
+        profile=resolve_backend_depth_profile(backend, depth),
         pooling=pooling,
         top_k=args.top_k,
         subtract_neutral=args.subtract_neutral,
@@ -171,6 +197,8 @@ def _cmd_bench(args: argparse.Namespace) -> int:
         top_k=args.top_k,
         cue_mode=args.cue_mode,
         local_files_only=args.local_files_only,
+        context_length=args.context_length,
+        prefill_chunk_size=args.prefill_chunk_size,
     )
     if args.out is not None:
         args.out.parent.mkdir(parents=True, exist_ok=True)

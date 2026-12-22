@@ -96,3 +96,100 @@ def test_server_health_and_spotlight_endpoints() -> None:
         server.shutdown()
         server.server_close()
         thread.join(timeout=2)
+
+
+def test_server_health_metadata_and_dynamic_depth_profiles() -> None:
+    from spotlight_mini.types import ModelArchitecture, ModelLoadStats, build_depth_profiles
+
+    class RichBackend(StubBackend):
+        model_id = "Qwen/Qwen2.5-7B-Instruct-1M"
+        architecture = ModelArchitecture.QWEN2
+        context_length = 1_010_000
+        loaded_layers = 14
+        depth_profiles = build_depth_profiles(28)
+        load_stats = ModelLoadStats(14, 10, 1000, 5, 0, 0, 4, 1, loaded_shards=2, total_shards=4)
+
+        def profile_for_depth(self, depth: Depth | str, head_weights=None) -> DepthProfile:
+            parsed = depth if isinstance(depth, Depth) else Depth(depth)
+            base = self.depth_profiles[parsed]
+            if head_weights is None:
+                return base
+            return DepthProfile(base.depth, base.stop_layer, base.read_layers, head_weights=head_weights)
+
+    server = SpotlightServer(("127.0.0.1", 0), backend=RichBackend())
+    port = server.server_address[1]
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        with urllib.request.urlopen(f"http://127.0.0.1:{port}/health") as resp:
+            assert resp.status == 200
+            health = json.loads(resp.read().decode())
+            assert health["architecture"] == "qwen2"
+            assert health["context_length"] == 1_010_000
+            assert health["load_stats"]["loaded_shards"] == 2
+            assert health["load_stats"]["total_shards"] == 4
+
+        payload = json.dumps({
+            "lines": ["first", "second target", "third"],
+            "queries": ["second target"],
+            "depth": "low",
+        }).encode()
+        req = urllib.request.Request(
+            f"http://127.0.0.1:{port}/v1/spotlight",
+            data=payload,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(req) as resp:
+            body = json.loads(resp.read().decode())
+            assert body["layers_run"] == 14
+            assert body["read_layers"][-1] == 13
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=2)
+
+
+def test_server_spotlight_returns_400_on_backend_value_error() -> None:
+    class OverflowBackend(StubBackend):
+        def score_prompt(
+            self,
+            lines: list[str],
+            queries: list[str],
+            profile: DepthProfile,
+            pooling: LinePooling = LinePooling.TOP_K_MEAN,
+            top_k: int = 3,
+            subtract_neutral: bool = False,
+        ) -> SpotlightResponse:
+            raise ValueError(
+                "Prompt requires 300000 tokens, exceeding effective context_length=262144. "
+                "Pass --context-length 1048576 to enable YaRN scaling."
+            )
+
+    server = SpotlightServer(("127.0.0.1", 0), backend=OverflowBackend())
+    port = server.server_address[1]
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        payload = json.dumps({
+            "lines": ["alpha", "beta"],
+            "queries": ["alpha"],
+            "depth": "low",
+        }).encode()
+        req = urllib.request.Request(
+            f"http://127.0.0.1:{port}/v1/spotlight",
+            data=payload,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        try:
+            urllib.request.urlopen(req)
+            raise AssertionError("expected HTTP 400 on backend ValueError")
+        except urllib.error.HTTPError as err:
+            assert err.code == 400
+            body = json.loads(err.read().decode())
+            assert "--context-length" in body["error"]
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=2)

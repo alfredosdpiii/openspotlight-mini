@@ -135,3 +135,107 @@ def test_cli_bench_writes_json(monkeypatch: pytest.MonkeyPatch, capsys: pytest.C
     report = json.loads(out_json.read_text())
     assert report["num_cases"] == 2
     assert "low" in report["depths"]
+
+
+def test_cli_context_length_prefill_chunk_and_preset_passthrough(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], tmp_path: Path
+) -> None:
+    from spotlight_mini.types import Depth, ModelArchitecture, build_depth_profiles
+
+    seen_kwargs: list[dict] = []
+
+    class _RichStub(_StubCliBackend):
+        model_id = "Qwen/Qwen2.5-7B-Instruct-1M"
+        architecture = ModelArchitecture.QWEN2
+        context_length = 1_010_000
+        loaded_layers = 14
+        depth_profiles = build_depth_profiles(28)
+        load_stats = ModelLoadStats(14, 10, 1000, 5, 0, 0, 4, 1, loaded_shards=2, total_shards=4)
+
+        def profile_for_depth(self, depth: Depth | str, head_weights=None) -> DepthProfile:
+            parsed = depth if isinstance(depth, Depth) else Depth(depth)
+            base = self.depth_profiles[parsed]
+            if head_weights is None:
+                return base
+            return DepthProfile(base.depth, base.stop_layer, base.read_layers, head_weights=head_weights)
+
+    def fake_create(**kwargs):
+        seen_kwargs.append(kwargs)
+        return _RichStub()
+
+    monkeypatch.setattr(cli, "create_backend", fake_create)
+    monkeypatch.setattr("spotlight_mini.bench.create_backend", fake_create)
+
+    sample = tmp_path / "sample.py"
+    sample.write_text("import os\ndef find_me(): return 42\n")
+    rc = cli.main(
+        [
+            "spot",
+            "--model",
+            "qwen2.5-7b-1m",
+            "--context-length",
+            "1010000",
+            "--prefill-chunk-size",
+            "2048",
+            "--query",
+            "find_me",
+            "--json",
+            str(sample),
+        ]
+    )
+    assert rc == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["layers_run"] == 14
+    assert seen_kwargs[-1]["model_id"] == "qwen2.5-7b-1m"
+    assert seen_kwargs[-1]["context_length"] == 1_010_000
+    assert seen_kwargs[-1]["prefill_chunk_size"] == 2048
+
+    cases_file = tmp_path / "cases.json"
+    cases_file.write_text(
+        json.dumps(
+            [
+                {
+                    "id": "c1",
+                    "category": "python_code",
+                    "semantic": True,
+                    "query": "alpha",
+                    "lines": ["noise", "alpha target", "noise"],
+                    "target_lines": [1],
+                },
+                {
+                    "id": "c2",
+                    "category": "test_log",
+                    "semantic": False,
+                    "query": "boom",
+                    "lines": ["ok", "boom fail", "ok"],
+                    "target_lines": [1],
+                },
+            ]
+        )
+    )
+    out_json = tmp_path / "bench.json"
+    rc_b = cli.main(
+        [
+            "bench",
+            "--model",
+            "qwen2.5-7b-1m",
+            "--context-length",
+            "1010000",
+            "--prefill-chunk-size",
+            "2048",
+            "--cases",
+            str(cases_file),
+            "--depths",
+            "low",
+            "--out",
+            str(out_json),
+        ]
+    )
+    assert rc_b == 0
+    capsys.readouterr()
+    report = json.loads(out_json.read_text())
+    assert report["architecture"] == "qwen2"
+    assert report["context_length"] == 1_010_000
+    assert report["load_stats"]["loaded_shards"] == 2
+    assert report["load_stats"]["total_shards"] == 4
+    assert report["depths"]["low"]["stop_layer"] == 14

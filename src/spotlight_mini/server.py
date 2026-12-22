@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 from dataclasses import asdict
+from enum import Enum
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any
@@ -10,7 +11,7 @@ from spotlight_mini.types import (
     AttentionBackend,
     Depth,
     LinePooling,
-    get_depth_profile,
+    resolve_backend_depth_profile,
 )
 
 
@@ -34,16 +35,23 @@ class _SpotlightHandler(BaseHTTPRequestHandler):
             self._send_json(HTTPStatus.NOT_FOUND, {"error": "not found"})
             return
         backend = self.server.backend
-        self._send_json(
-            HTTPStatus.OK,
-            {
-                "status": "ok",
-                "model": backend.model_id,
-                "backend": backend.backend_name,
-                "loaded_layers": backend.loaded_layers,
-                "device": backend.device,
-            },
-        )
+        health: dict[str, Any] = {
+            "status": "ok",
+            "model": backend.model_id,
+            "backend": backend.backend_name,
+            "loaded_layers": backend.loaded_layers,
+            "device": backend.device,
+        }
+        arch = getattr(backend, "architecture", None)
+        if arch is not None:
+            health["architecture"] = arch.value if isinstance(arch, Enum) else str(arch)
+        ctx_len = getattr(backend, "context_length", None)
+        if ctx_len is not None:
+            health["context_length"] = int(ctx_len)
+        load_stats = getattr(backend, "load_stats", None)
+        if load_stats is not None:
+            health["load_stats"] = asdict(load_stats)
+        self._send_json(HTTPStatus.OK, health)
 
     def do_POST(self) -> None:
         if self.path != "/v1/spotlight":
@@ -85,7 +93,9 @@ class _SpotlightHandler(BaseHTTPRequestHandler):
             head_weights = None
             if raw_hw is not None:
                 head_weights = {int(k): tuple(float(w) for w in v) for k, v in raw_hw.items()}
-            profile = get_depth_profile(depth, head_weights=head_weights)
+            profile = resolve_backend_depth_profile(
+                self.server.backend, depth, head_weights=head_weights
+            )
         except Exception as exc:
             self._send_json(HTTPStatus.BAD_REQUEST, {"error": str(exc)})
             return
@@ -111,6 +121,9 @@ class _SpotlightHandler(BaseHTTPRequestHandler):
                 top_k=top_k,
                 subtract_neutral=subtract_neutral,
             )
+        except ValueError as exc:
+            self._send_json(HTTPStatus.BAD_REQUEST, {"error": str(exc)})
+            return
         except Exception as exc:
             self._send_json(HTTPStatus.INTERNAL_SERVER_ERROR, {"error": str(exc)})
             return
