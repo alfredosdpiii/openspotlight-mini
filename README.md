@@ -170,7 +170,7 @@ pip install -e ".[eval]"
 python bench/build_eval_datasets.py --out bench/eval_4datasets_cpu.json
 ```
 
-All results below were measured on Linux CPU (`bfloat16` for Qwen models) and saved in [bench/results_4ds_qwen35_2b_262k_low.json](bench/results_4ds_qwen35_2b_262k_low.json), [bench/results_4ds_qwen35_2b_1m_low.json](bench/results_4ds_qwen35_2b_1m_low.json), [bench/results_4ds_qwen35_4b_1m_low.json](bench/results_4ds_qwen35_4b_1m_low.json), [bench/results_4ds_reranker_minilm.json](bench/results_4ds_reranker_minilm.json), and [bench/results_4ds_reranker_qwen3_06b.json](bench/results_4ds_reranker_qwen3_06b.json).
+All results below were measured on Linux CPU (`bfloat16` for Qwen models) and saved in [bench/results_4ds_qwen35_2b_262k_low.json](bench/results_4ds_qwen35_2b_262k_low.json), [bench/results_4ds_qwen35_2b_1m_low.json](bench/results_4ds_qwen35_2b_1m_low.json), [bench/results_4ds_qwen35_2b_1m_med.json](bench/results_4ds_qwen35_2b_1m_med.json), [bench/results_4ds_qwen35_4b_1m_low.json](bench/results_4ds_qwen35_4b_1m_low.json), [bench/results_4ds_qwen35_4b_1m_med.json](bench/results_4ds_qwen35_4b_1m_med.json), [bench/results_4ds_reranker_minilm.json](bench/results_4ds_reranker_minilm.json), and [bench/results_4ds_reranker_qwen3_06b.json](bench/results_4ds_reranker_qwen3_06b.json).
 
 | Method | Overall AUC | Top-5 hit | Recall@5 | Mean latency (s) | Peak RSS (GB) | SWE-bench AUC | MRCR AUC | RepoBench-R AUC | QASPER AUC |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -185,6 +185,12 @@ All results below were measured on Linux CPU (`bfloat16` for Qwen models) and sa
 | `qwen3.5-2b-1m` (`low`, LOOCV heads) | 0.6888 | 0.4737 | 0.2741 | 12.24 | 3.32 | 0.7519 | 0.7177 | 0.5956 | 0.7198 |
 | `qwen3.5-4b-1m` (`low`, neutral-sub) | 0.6781 | 0.5000 | 0.2797 | 25.56 | 6.99 | 0.7238 | 0.6514 | 0.6121 | 0.7149 |
 | `qwen3.5-4b-1m` (`low`, LOOCV heads) | 0.6927 | 0.6053 | 0.3234 | 25.56 | 6.99 | 0.7414 | 0.7144 | 0.6031 | 0.7345 |
+| `qwen3.5-2b-1m` (`med`, neutral-sub) | 0.6889 | 0.5000 | 0.2951 | 8.10 | 4.40 | 0.7471 | 0.7034 | 0.6009 | 0.7236 |
+| `qwen3.5-2b-1m` (`med`, LOOCV heads) | 0.6856 | 0.4737 | 0.2799 | 8.10 | 4.40 | 0.7585 | 0.7669 | 0.5821 | 0.7014 |
+| `qwen3.5-4b-1m` (`med`, neutral-sub) | 0.6744 | 0.5526 | 0.2789 | 33.78 | 10.61 | 0.7097 | 0.6664 | 0.6106 | 0.7115 |
+| `qwen3.5-4b-1m` (`med`, LOOCV heads) | 0.6907 | 0.5526 | 0.2791 | 33.78 | 10.61 | 0.7215 | 0.7163 | 0.5984 | 0.7489 |
+
+The `med` runs executed solo on CPU while the earlier `low` runs overlapped on CPU, so `qwen3.5-2b-1m` `med` (`8.10 s`) reflects uncontended CPU latency rather than being faster per layer. `low` remains the default for overall AUC and RAM, while `med` improves long-range needle retrieval on `qwen3.5-2b-1m` (MRCR LOOCV `0.7669`, SWE-bench LOOCV `0.7585`) and QASPER LOOCV on `qwen3.5-4b-1m` (`0.7489`) at higher memory (`4.40 GB` and `10.61 GB` peak RSS).
 
 Reranker baselines score independent chunks rather than full-document context: `Qwen/Qwen3-Reranker-0.6B` uses 8-line chunks for code and MRCR and 1-paragraph chunks for QASPER with `max_length=512`, capping queries at 600 characters and chunks at 1,200 characters. MiniLM evaluates 1-line and 5-line chunks on code and MRCR and 1-paragraph chunks on QASPER.
 
