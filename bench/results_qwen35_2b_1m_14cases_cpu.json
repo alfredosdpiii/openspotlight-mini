@@ -1,0 +1,4639 @@
+{
+  "model": "Qwen/Qwen3.5-2B-Base",
+  "architecture": "qwen3_5_text",
+  "context_length": 1048576,
+  "backend": "torch",
+  "device": "cpu",
+  "pooling": "top_k_mean",
+  "top_k": 3,
+  "cue_mode": "query_and_cue",
+  "cases_path": "bench/eval_cases.json",
+  "num_cases": 14,
+  "load_stats": {
+    "loaded_layers": 24,
+    "loaded_tensors": 319,
+    "loaded_params": 1881823040,
+    "skipped_tensors": 313,
+    "skipped_visual": 297,
+    "skipped_mtp": 15,
+    "skipped_upper_layers": 0,
+    "skipped_other": 1,
+    "loaded_shards": 1,
+    "total_shards": 1
+  },
+  "peak_rss_mb": 3887.18,
+  "baselines": {
+    "head_tail": {
+      "summary": {
+        "cases": 14,
+        "mean_roc_auc": 0.4953,
+        "mean_top5_hit": 0.2143,
+        "mean_recall_at_5": 0.0714,
+        "mean_latency_ms": 0.0,
+        "semantic_mean_roc_auc": 0.4416,
+        "semantic_mean_top5_hit": 0.0,
+        "lexical_mean_roc_auc": 0.6293,
+        "lexical_mean_top5_hit": 0.75,
+        "by_category": {
+          "file_list": {
+            "cases": 2,
+            "mean_roc_auc": 0.2876,
+            "mean_top5_hit": 0.0
+          },
+          "python_code": {
+            "cases": 3,
+            "mean_roc_auc": 0.5584,
+            "mean_top5_hit": 0.0
+          },
+          "rust_code": {
+            "cases": 3,
+            "mean_roc_auc": 0.379,
+            "mean_top5_hit": 0.0
+          },
+          "stacktrace": {
+            "cases": 2,
+            "mean_roc_auc": 0.7163,
+            "mean_top5_hit": 1.0
+          },
+          "test_log": {
+            "cases": 2,
+            "mean_roc_auc": 0.5423,
+            "mean_top5_hit": 0.5
+          },
+          "transcript": {
+            "cases": 2,
+            "mean_roc_auc": 0.5146,
+            "mean_top5_hit": 0.0
+          }
+        }
+      },
+      "cases": [
+        {
+          "id": "py_timing_auth_semantic",
+          "category": "python_code",
+          "semantic": true,
+          "num_lines": 80,
+          "target_lines": [
+            68,
+            69
+          ],
+          "roc_auc": 0.7308,
+          "top5_hit": 0.0,
+          "recall_at_5": 0.0,
+          "latency_ms": 0.0,
+          "tokens_read": 0,
+          "top5_lines": [
+            0,
+            79,
+            1,
+            78,
+            2
+          ]
+        },
+        {
+          "id": "py_cache_race_semantic",
+          "category": "python_code",
+          "semantic": true,
+          "num_lines": 75,
+          "target_lines": [
+            58,
+            60
+          ],
+          "roc_auc": 0.589,
+          "top5_hit": 0.0,
+          "recall_at_5": 0.0,
+          "latency_ms": 0.0,
+          "tokens_read": 0,
+          "top5_lines": [
+            0,
+            74,
+            1,
+            73,
+            2
+          ]
+        },
+        {
+          "id": "py_sql_pagination_semantic",
+          "category": "python_code",
+          "semantic": true,
+          "num_lines": 78,
+          "target_lines": [
+            52,
+            53
+          ],
+          "roc_auc": 0.3553,
+          "top5_hit": 0.0,
+          "recall_at_5": 0.0,
+          "latency_ms": 0.0,
+          "tokens_read": 0,
+          "top5_lines": [
+            0,
+            77,
+            1,
+            76,
+            2
+          ]
+        },
+        {
+          "id": "rs_deadlock_lock_order_semantic",
+          "category": "rust_code",
+          "semantic": true,
+          "num_lines": 73,
+          "target_lines": [
+            50,
+            51,
+            52
+          ],
+          "roc_auc": 0.4071,
+          "top5_hit": 0.0,
+          "recall_at_5": 0.0,
+          "latency_ms": 0.0,
+          "tokens_read": 0,
+          "top5_lines": [
+            0,
+            72,
+            1,
+            71,
+            2
+          ]
+        },
+        {
+          "id": "rs_utf8_slice_panic_semantic",
+          "category": "rust_code",
+          "semantic": true,
+          "num_lines": 68,
+          "target_lines": [
+            42,
+            43
+          ],
+          "roc_auc": 0.2576,
+          "top5_hit": 0.0,
+          "recall_at_5": 0.0,
+          "latency_ms": 0.0,
+          "tokens_read": 0,
+          "top5_lines": [
+            0,
+            67,
+            1,
+            66,
+            2
+          ]
+        },
+        {
+          "id": "rs_retry_backoff_overflow",
+          "category": "rust_code",
+          "semantic": true,
+          "num_lines": 55,
+          "target_lines": [
+            40
+          ],
+          "roc_auc": 0.4722,
+          "top5_hit": 0.0,
+          "recall_at_5": 0.0,
+          "latency_ms": 0.0,
+          "tokens_read": 0,
+          "top5_lines": [
+            0,
+            54,
+            1,
+            53,
+            2
+          ]
+        },
+        {
+          "id": "pytest_log_buried_failure",
+          "category": "test_log",
+          "semantic": false,
+          "num_lines": 57,
+          "target_lines": [
+            24,
+            51,
+            55
+          ],
+          "roc_auc": 0.6389,
+          "top5_hit": 1.0,
+          "recall_at_5": 0.3333,
+          "latency_ms": 0.0,
+          "tokens_read": 0,
+          "top5_lines": [
+            0,
+            56,
+            1,
+            55,
+            2
+          ]
+        },
+        {
+          "id": "cargo_test_log_buried_failure",
+          "category": "test_log",
+          "semantic": false,
+          "num_lines": 49,
+          "target_lines": [
+            26,
+            39,
+            40
+          ],
+          "roc_auc": 0.4457,
+          "top5_hit": 0.0,
+          "recall_at_5": 0.0,
+          "latency_ms": 0.0,
+          "tokens_read": 0,
+          "top5_lines": [
+            0,
+            48,
+            1,
+            47,
+            2
+          ]
+        },
+        {
+          "id": "stacktrace_web_framework_noise",
+          "category": "stacktrace",
+          "semantic": false,
+          "num_lines": 46,
+          "target_lines": [
+            42,
+            43,
+            44
+          ],
+          "roc_auc": 0.9186,
+          "top5_hit": 1.0,
+          "recall_at_5": 0.3333,
+          "latency_ms": 0.0,
+          "tokens_read": 0,
+          "top5_lines": [
+            0,
+            45,
+            1,
+            44,
+            2
+          ]
+        },
+        {
+          "id": "stacktrace_rust_tokio_noise",
+          "category": "stacktrace",
+          "semantic": false,
+          "num_lines": 39,
+          "target_lines": [
+            0,
+            13,
+            14
+          ],
+          "roc_auc": 0.5139,
+          "top5_hit": 1.0,
+          "recall_at_5": 0.3333,
+          "latency_ms": 0.0,
+          "tokens_read": 0,
+          "top5_lines": [
+            0,
+            38,
+            1,
+            37,
+            2
+          ]
+        },
+        {
+          "id": "repo_file_list_oauth_semantic",
+          "category": "file_list",
+          "semantic": true,
+          "num_lines": 57,
+          "target_lines": [
+            34,
+            35
+          ],
+          "roc_auc": 0.2182,
+          "top5_hit": 0.0,
+          "recall_at_5": 0.0,
+          "latency_ms": 0.0,
+          "tokens_read": 0,
+          "top5_lines": [
+            0,
+            56,
+            1,
+            55,
+            2
+          ]
+        },
+        {
+          "id": "repo_file_list_k8s_tls_semantic",
+          "category": "file_list",
+          "semantic": true,
+          "num_lines": 44,
+          "target_lines": [
+            29,
+            30
+          ],
+          "roc_auc": 0.3571,
+          "top5_hit": 0.0,
+          "recall_at_5": 0.0,
+          "latency_ms": 0.0,
+          "tokens_read": 0,
+          "top5_lines": [
+            0,
+            43,
+            1,
+            42,
+            2
+          ]
+        },
+        {
+          "id": "transcript_compaction_port_decision",
+          "category": "transcript",
+          "semantic": true,
+          "num_lines": 45,
+          "target_lines": [
+            11,
+            12
+          ],
+          "roc_auc": 0.4651,
+          "top5_hit": 0.0,
+          "recall_at_5": 0.0,
+          "latency_ms": 0.0,
+          "tokens_read": 0,
+          "top5_lines": [
+            0,
+            44,
+            1,
+            43,
+            2
+          ]
+        },
+        {
+          "id": "transcript_compaction_schema_constraint",
+          "category": "transcript",
+          "semantic": true,
+          "num_lines": 41,
+          "target_lines": [
+            8,
+            9
+          ],
+          "roc_auc": 0.5641,
+          "top5_hit": 0.0,
+          "recall_at_5": 0.0,
+          "latency_ms": 0.0,
+          "tokens_read": 0,
+          "top5_lines": [
+            0,
+            40,
+            1,
+            39,
+            2
+          ]
+        }
+      ]
+    },
+    "bm25": {
+      "summary": {
+        "cases": 14,
+        "mean_roc_auc": 0.6199,
+        "mean_top5_hit": 0.4286,
+        "mean_recall_at_5": 0.3214,
+        "mean_latency_ms": 0.0,
+        "semantic_mean_roc_auc": 0.5775,
+        "semantic_mean_top5_hit": 0.3,
+        "lexical_mean_roc_auc": 0.7261,
+        "lexical_mean_top5_hit": 0.75,
+        "by_category": {
+          "file_list": {
+            "cases": 2,
+            "mean_roc_auc": 0.7364,
+            "mean_top5_hit": 0.5
+          },
+          "python_code": {
+            "cases": 3,
+            "mean_roc_auc": 0.5631,
+            "mean_top5_hit": 0.3333
+          },
+          "rust_code": {
+            "cases": 3,
+            "mean_roc_auc": 0.4672,
+            "mean_top5_hit": 0.0
+          },
+          "stacktrace": {
+            "cases": 2,
+            "mean_roc_auc": 0.8183,
+            "mean_top5_hit": 1.0
+          },
+          "test_log": {
+            "cases": 2,
+            "mean_roc_auc": 0.6339,
+            "mean_top5_hit": 0.5
+          },
+          "transcript": {
+            "cases": 2,
+            "mean_roc_auc": 0.6056,
+            "mean_top5_hit": 0.5
+          }
+        }
+      },
+      "cases": [
+        {
+          "id": "py_timing_auth_semantic",
+          "category": "python_code",
+          "semantic": true,
+          "num_lines": 80,
+          "target_lines": [
+            68,
+            69
+          ],
+          "roc_auc": 0.5,
+          "top5_hit": 0.0,
+          "recall_at_5": 0.0,
+          "latency_ms": 0.0,
+          "tokens_read": 0,
+          "top5_lines": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "id": "py_cache_race_semantic",
+          "category": "python_code",
+          "semantic": true,
+          "num_lines": 75,
+          "target_lines": [
+            58,
+            60
+          ],
+          "roc_auc": 0.7089,
+          "top5_hit": 1.0,
+          "recall_at_5": 0.5,
+          "latency_ms": 0.0,
+          "tokens_read": 0,
+          "top5_lines": [
+            46,
+            52,
+            60,
+            71,
+            55
+          ]
+        },
+        {
+          "id": "py_sql_pagination_semantic",
+          "category": "python_code",
+          "semantic": true,
+          "num_lines": 78,
+          "target_lines": [
+            52,
+            53
+          ],
+          "roc_auc": 0.4803,
+          "top5_hit": 0.0,
+          "recall_at_5": 0.0,
+          "latency_ms": 0.0,
+          "tokens_read": 0,
+          "top5_lines": [
+            66,
+            76,
+            77,
+            0,
+            1
+          ]
+        },
+        {
+          "id": "rs_deadlock_lock_order_semantic",
+          "category": "rust_code",
+          "semantic": true,
+          "num_lines": 73,
+          "target_lines": [
+            50,
+            51,
+            52
+          ],
+          "roc_auc": 0.5,
+          "top5_hit": 0.0,
+          "recall_at_5": 0.0,
+          "latency_ms": 0.0,
+          "tokens_read": 0,
+          "top5_lines": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "id": "rs_utf8_slice_panic_semantic",
+          "category": "rust_code",
+          "semantic": true,
+          "num_lines": 68,
+          "target_lines": [
+            42,
+            43
+          ],
+          "roc_auc": 0.4848,
+          "top5_hit": 0.0,
+          "recall_at_5": 0.0,
+          "latency_ms": 0.0,
+          "tokens_read": 0,
+          "top5_lines": [
+            38,
+            37,
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "id": "rs_retry_backoff_overflow",
+          "category": "rust_code",
+          "semantic": true,
+          "num_lines": 55,
+          "target_lines": [
+            40
+          ],
+          "roc_auc": 0.4167,
+          "top5_hit": 0.0,
+          "recall_at_5": 0.0,
+          "latency_ms": 0.0,
+          "tokens_read": 0,
+          "top5_lines": [
+            21,
+            0,
+            3,
+            48,
+            10
+          ]
+        },
+        {
+          "id": "pytest_log_buried_failure",
+          "category": "test_log",
+          "semantic": false,
+          "num_lines": 57,
+          "target_lines": [
+            24,
+            51,
+            55
+          ],
+          "roc_auc": 0.9815,
+          "top5_hit": 1.0,
+          "recall_at_5": 0.6667,
+          "latency_ms": 0.0,
+          "tokens_read": 0,
+          "top5_lines": [
+            55,
+            24,
+            49,
+            39,
+            41
+          ]
+        },
+        {
+          "id": "cargo_test_log_buried_failure",
+          "category": "test_log",
+          "semantic": false,
+          "num_lines": 49,
+          "target_lines": [
+            26,
+            39,
+            40
+          ],
+          "roc_auc": 0.2862,
+          "top5_hit": 0.0,
+          "recall_at_5": 0.0,
+          "latency_ms": 0.0,
+          "tokens_read": 0,
+          "top5_lines": [
+            29,
+            33,
+            13,
+            16,
+            17
+          ]
+        },
+        {
+          "id": "stacktrace_web_framework_noise",
+          "category": "stacktrace",
+          "semantic": false,
+          "num_lines": 46,
+          "target_lines": [
+            42,
+            43,
+            44
+          ],
+          "roc_auc": 0.655,
+          "top5_hit": 1.0,
+          "recall_at_5": 0.3333,
+          "latency_ms": 0.0,
+          "tokens_read": 0,
+          "top5_lines": [
+            0,
+            42,
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "id": "stacktrace_rust_tokio_noise",
+          "category": "stacktrace",
+          "semantic": false,
+          "num_lines": 39,
+          "target_lines": [
+            0,
+            13,
+            14
+          ],
+          "roc_auc": 0.9815,
+          "top5_hit": 1.0,
+          "recall_at_5": 1.0,
+          "latency_ms": 0.0,
+          "tokens_read": 0,
+          "top5_lines": [
+            0,
+            13,
+            15,
+            14,
+            16
+          ]
+        },
+        {
+          "id": "repo_file_list_oauth_semantic",
+          "category": "file_list",
+          "semantic": true,
+          "num_lines": 57,
+          "target_lines": [
+            34,
+            35
+          ],
+          "roc_auc": 0.9727,
+          "top5_hit": 1.0,
+          "recall_at_5": 1.0,
+          "latency_ms": 0.0,
+          "tokens_read": 0,
+          "top5_lines": [
+            34,
+            32,
+            33,
+            35,
+            36
+          ]
+        },
+        {
+          "id": "repo_file_list_k8s_tls_semantic",
+          "category": "file_list",
+          "semantic": true,
+          "num_lines": 44,
+          "target_lines": [
+            29,
+            30
+          ],
+          "roc_auc": 0.5,
+          "top5_hit": 0.0,
+          "recall_at_5": 0.0,
+          "latency_ms": 0.0,
+          "tokens_read": 0,
+          "top5_lines": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "id": "transcript_compaction_port_decision",
+          "category": "transcript",
+          "semantic": true,
+          "num_lines": 45,
+          "target_lines": [
+            11,
+            12
+          ],
+          "roc_auc": 0.9419,
+          "top5_hit": 1.0,
+          "recall_at_5": 1.0,
+          "latency_ms": 0.0,
+          "tokens_read": 0,
+          "top5_lines": [
+            36,
+            33,
+            12,
+            10,
+            11
+          ]
+        },
+        {
+          "id": "transcript_compaction_schema_constraint",
+          "category": "transcript",
+          "semantic": true,
+          "num_lines": 41,
+          "target_lines": [
+            8,
+            9
+          ],
+          "roc_auc": 0.2692,
+          "top5_hit": 0.0,
+          "recall_at_5": 0.0,
+          "latency_ms": 0.0,
+          "tokens_read": 0,
+          "top5_lines": [
+            33,
+            6,
+            26,
+            32,
+            20
+          ]
+        }
+      ]
+    }
+  },
+  "depths": {
+    "low": {
+      "stop_layer": 12,
+      "read_layers": [
+        3,
+        7,
+        11
+      ],
+      "raw": {
+        "summary": {
+          "cases": 14,
+          "mean_roc_auc": 0.8068,
+          "mean_top5_hit": 0.5714,
+          "mean_recall_at_5": 0.4167,
+          "mean_latency_ms": 5134.15,
+          "semantic_mean_roc_auc": 0.7616,
+          "semantic_mean_top5_hit": 0.4,
+          "lexical_mean_roc_auc": 0.9197,
+          "lexical_mean_top5_hit": 1.0,
+          "by_category": {
+            "file_list": {
+              "cases": 2,
+              "mean_roc_auc": 0.9762,
+              "mean_top5_hit": 1.0
+            },
+            "python_code": {
+              "cases": 3,
+              "mean_roc_auc": 0.6617,
+              "mean_top5_hit": 0.0
+            },
+            "rust_code": {
+              "cases": 3,
+              "mean_roc_auc": 0.6054,
+              "mean_top5_hit": 0.0
+            },
+            "stacktrace": {
+              "cases": 2,
+              "mean_roc_auc": 0.9288,
+              "mean_top5_hit": 1.0
+            },
+            "test_log": {
+              "cases": 2,
+              "mean_roc_auc": 0.9106,
+              "mean_top5_hit": 1.0
+            },
+            "transcript": {
+              "cases": 2,
+              "mean_roc_auc": 0.9312,
+              "mean_top5_hit": 1.0
+            }
+          }
+        },
+        "cases": [
+          {
+            "id": "py_timing_auth_semantic",
+            "category": "python_code",
+            "semantic": true,
+            "num_lines": 80,
+            "target_lines": [
+              68,
+              69
+            ],
+            "roc_auc": 0.5962,
+            "top5_hit": 0.0,
+            "recall_at_5": 0.0,
+            "latency_ms": 11024.25,
+            "tokens_read": 681,
+            "top5_lines": [
+              0,
+              63,
+              6,
+              29,
+              78
+            ]
+          },
+          {
+            "id": "py_cache_race_semantic",
+            "category": "python_code",
+            "semantic": true,
+            "num_lines": 75,
+            "target_lines": [
+              58,
+              60
+            ],
+            "roc_auc": 0.6849,
+            "top5_hit": 0.0,
+            "recall_at_5": 0.0,
+            "latency_ms": 4108.73,
+            "tokens_read": 684,
+            "top5_lines": [
+              2,
+              0,
+              24,
+              18,
+              12
+            ]
+          },
+          {
+            "id": "py_sql_pagination_semantic",
+            "category": "python_code",
+            "semantic": true,
+            "num_lines": 78,
+            "target_lines": [
+              52,
+              53
+            ],
+            "roc_auc": 0.7039,
+            "top5_hit": 0.0,
+            "recall_at_5": 0.0,
+            "latency_ms": 3897.97,
+            "tokens_read": 658,
+            "top5_lines": [
+              34,
+              43,
+              19,
+              10,
+              58
+            ]
+          },
+          {
+            "id": "rs_deadlock_lock_order_semantic",
+            "category": "rust_code",
+            "semantic": true,
+            "num_lines": 73,
+            "target_lines": [
+              50,
+              51,
+              52
+            ],
+            "roc_auc": 0.5714,
+            "top5_hit": 0.0,
+            "recall_at_5": 0.0,
+            "latency_ms": 2655.21,
+            "tokens_read": 532,
+            "top5_lines": [
+              0,
+              10,
+              1,
+              4,
+              12
+            ]
+          },
+          {
+            "id": "rs_utf8_slice_panic_semantic",
+            "category": "rust_code",
+            "semantic": true,
+            "num_lines": 68,
+            "target_lines": [
+              42,
+              43
+            ],
+            "roc_auc": 0.5227,
+            "top5_hit": 0.0,
+            "recall_at_5": 0.0,
+            "latency_ms": 3371.74,
+            "tokens_read": 542,
+            "top5_lines": [
+              0,
+              13,
+              31,
+              3,
+              10
+            ]
+          },
+          {
+            "id": "rs_retry_backoff_overflow",
+            "category": "rust_code",
+            "semantic": true,
+            "num_lines": 55,
+            "target_lines": [
+              40
+            ],
+            "roc_auc": 0.7222,
+            "top5_hit": 0.0,
+            "recall_at_5": 0.0,
+            "latency_ms": 2564.54,
+            "tokens_read": 505,
+            "top5_lines": [
+              3,
+              39,
+              0,
+              10,
+              45
+            ]
+          },
+          {
+            "id": "pytest_log_buried_failure",
+            "category": "test_log",
+            "semantic": false,
+            "num_lines": 57,
+            "target_lines": [
+              24,
+              51,
+              55
+            ],
+            "roc_auc": 0.9444,
+            "top5_hit": 1.0,
+            "recall_at_5": 0.3333,
+            "latency_ms": 5685.74,
+            "tokens_read": 996,
+            "top5_lines": [
+              38,
+              55,
+              54,
+              56,
+              0
+            ]
+          },
+          {
+            "id": "cargo_test_log_buried_failure",
+            "category": "test_log",
+            "semantic": false,
+            "num_lines": 49,
+            "target_lines": [
+              26,
+              39,
+              40
+            ],
+            "roc_auc": 0.8768,
+            "top5_hit": 1.0,
+            "recall_at_5": 0.6667,
+            "latency_ms": 3847.13,
+            "tokens_read": 709,
+            "top5_lines": [
+              38,
+              39,
+              37,
+              26,
+              48
+            ]
+          },
+          {
+            "id": "stacktrace_web_framework_noise",
+            "category": "stacktrace",
+            "semantic": false,
+            "num_lines": 46,
+            "target_lines": [
+              42,
+              43,
+              44
+            ],
+            "roc_auc": 0.9225,
+            "top5_hit": 1.0,
+            "recall_at_5": 0.6667,
+            "latency_ms": 6150.98,
+            "tokens_read": 1047,
+            "top5_lines": [
+              45,
+              0,
+              42,
+              1,
+              44
+            ]
+          },
+          {
+            "id": "stacktrace_rust_tokio_noise",
+            "category": "stacktrace",
+            "semantic": false,
+            "num_lines": 39,
+            "target_lines": [
+              0,
+              13,
+              14
+            ],
+            "roc_auc": 0.9352,
+            "top5_hit": 1.0,
+            "recall_at_5": 0.6667,
+            "latency_ms": 7750.85,
+            "tokens_read": 1174,
+            "top5_lines": [
+              0,
+              2,
+              15,
+              3,
+              13
+            ]
+          },
+          {
+            "id": "repo_file_list_oauth_semantic",
+            "category": "file_list",
+            "semantic": true,
+            "num_lines": 57,
+            "target_lines": [
+              34,
+              35
+            ],
+            "roc_auc": 1.0,
+            "top5_hit": 1.0,
+            "recall_at_5": 1.0,
+            "latency_ms": 2756.4,
+            "tokens_read": 453,
+            "top5_lines": [
+              34,
+              35,
+              0,
+              1,
+              23
+            ]
+          },
+          {
+            "id": "repo_file_list_k8s_tls_semantic",
+            "category": "file_list",
+            "semantic": true,
+            "num_lines": 44,
+            "target_lines": [
+              29,
+              30
+            ],
+            "roc_auc": 0.9524,
+            "top5_hit": 1.0,
+            "recall_at_5": 1.0,
+            "latency_ms": 2232.14,
+            "tokens_read": 373,
+            "top5_lines": [
+              0,
+              29,
+              3,
+              1,
+              30
+            ]
+          },
+          {
+            "id": "transcript_compaction_port_decision",
+            "category": "transcript",
+            "semantic": true,
+            "num_lines": 45,
+            "target_lines": [
+              11,
+              12
+            ],
+            "roc_auc": 0.9651,
+            "top5_hit": 1.0,
+            "recall_at_5": 1.0,
+            "latency_ms": 8052.24,
+            "tokens_read": 1317,
+            "top5_lines": [
+              10,
+              11,
+              0,
+              12,
+              3
+            ]
+          },
+          {
+            "id": "transcript_compaction_schema_constraint",
+            "category": "transcript",
+            "semantic": true,
+            "num_lines": 41,
+            "target_lines": [
+              8,
+              9
+            ],
+            "roc_auc": 0.8974,
+            "top5_hit": 1.0,
+            "recall_at_5": 0.5,
+            "latency_ms": 7780.23,
+            "tokens_read": 1208,
+            "top5_lines": [
+              0,
+              1,
+              8,
+              6,
+              10
+            ]
+          }
+        ]
+      },
+      "neutral_subtracted": {
+        "summary": {
+          "cases": 14,
+          "mean_roc_auc": 0.857,
+          "mean_top5_hit": 0.6429,
+          "mean_recall_at_5": 0.5,
+          "mean_latency_ms": 4699.21,
+          "semantic_mean_roc_auc": 0.8254,
+          "semantic_mean_top5_hit": 0.5,
+          "lexical_mean_roc_auc": 0.9362,
+          "lexical_mean_top5_hit": 1.0,
+          "by_category": {
+            "file_list": {
+              "cases": 2,
+              "mean_roc_auc": 0.994,
+              "mean_top5_hit": 1.0
+            },
+            "python_code": {
+              "cases": 3,
+              "mean_roc_auc": 0.7732,
+              "mean_top5_hit": 0.3333
+            },
+            "rust_code": {
+              "cases": 3,
+              "mean_roc_auc": 0.6778,
+              "mean_top5_hit": 0.0
+            },
+            "stacktrace": {
+              "cases": 2,
+              "mean_roc_auc": 0.935,
+              "mean_top5_hit": 1.0
+            },
+            "test_log": {
+              "cases": 2,
+              "mean_roc_auc": 0.9375,
+              "mean_top5_hit": 1.0
+            },
+            "transcript": {
+              "cases": 2,
+              "mean_roc_auc": 0.9563,
+              "mean_top5_hit": 1.0
+            }
+          }
+        },
+        "cases": [
+          {
+            "id": "py_timing_auth_semantic",
+            "category": "python_code",
+            "semantic": true,
+            "num_lines": 80,
+            "target_lines": [
+              68,
+              69
+            ],
+            "roc_auc": 0.7436,
+            "top5_hit": 0.0,
+            "recall_at_5": 0.0,
+            "latency_ms": 5025.26,
+            "tokens_read": 681,
+            "top5_lines": [
+              63,
+              29,
+              6,
+              4,
+              35
+            ]
+          },
+          {
+            "id": "py_cache_race_semantic",
+            "category": "python_code",
+            "semantic": true,
+            "num_lines": 75,
+            "target_lines": [
+              58,
+              60
+            ],
+            "roc_auc": 0.7603,
+            "top5_hit": 0.0,
+            "recall_at_5": 0.0,
+            "latency_ms": 4235.14,
+            "tokens_read": 684,
+            "top5_lines": [
+              2,
+              24,
+              68,
+              12,
+              18
+            ]
+          },
+          {
+            "id": "py_sql_pagination_semantic",
+            "category": "python_code",
+            "semantic": true,
+            "num_lines": 78,
+            "target_lines": [
+              52,
+              53
+            ],
+            "roc_auc": 0.8158,
+            "top5_hit": 1.0,
+            "recall_at_5": 0.5,
+            "latency_ms": 3974.35,
+            "tokens_read": 658,
+            "top5_lines": [
+              53,
+              59,
+              34,
+              43,
+              14
+            ]
+          },
+          {
+            "id": "rs_deadlock_lock_order_semantic",
+            "category": "rust_code",
+            "semantic": true,
+            "num_lines": 73,
+            "target_lines": [
+              50,
+              51,
+              52
+            ],
+            "roc_auc": 0.6571,
+            "top5_hit": 0.0,
+            "recall_at_5": 0.0,
+            "latency_ms": 3031.4,
+            "tokens_read": 532,
+            "top5_lines": [
+              12,
+              1,
+              11,
+              26,
+              10
+            ]
+          },
+          {
+            "id": "rs_utf8_slice_panic_semantic",
+            "category": "rust_code",
+            "semantic": true,
+            "num_lines": 68,
+            "target_lines": [
+              42,
+              43
+            ],
+            "roc_auc": 0.5985,
+            "top5_hit": 0.0,
+            "recall_at_5": 0.0,
+            "latency_ms": 3312.54,
+            "tokens_read": 542,
+            "top5_lines": [
+              13,
+              31,
+              37,
+              0,
+              11
+            ]
+          },
+          {
+            "id": "rs_retry_backoff_overflow",
+            "category": "rust_code",
+            "semantic": true,
+            "num_lines": 55,
+            "target_lines": [
+              40
+            ],
+            "roc_auc": 0.7778,
+            "top5_hit": 0.0,
+            "recall_at_5": 0.0,
+            "latency_ms": 2919.81,
+            "tokens_read": 505,
+            "top5_lines": [
+              39,
+              3,
+              45,
+              6,
+              7
+            ]
+          },
+          {
+            "id": "pytest_log_buried_failure",
+            "category": "test_log",
+            "semantic": false,
+            "num_lines": 57,
+            "target_lines": [
+              24,
+              51,
+              55
+            ],
+            "roc_auc": 0.9691,
+            "top5_hit": 1.0,
+            "recall_at_5": 1.0,
+            "latency_ms": 5987.92,
+            "tokens_read": 996,
+            "top5_lines": [
+              38,
+              55,
+              56,
+              24,
+              51
+            ]
+          },
+          {
+            "id": "cargo_test_log_buried_failure",
+            "category": "test_log",
+            "semantic": false,
+            "num_lines": 49,
+            "target_lines": [
+              26,
+              39,
+              40
+            ],
+            "roc_auc": 0.9058,
+            "top5_hit": 1.0,
+            "recall_at_5": 0.6667,
+            "latency_ms": 3882.0,
+            "tokens_read": 709,
+            "top5_lines": [
+              39,
+              38,
+              29,
+              26,
+              37
+            ]
+          },
+          {
+            "id": "stacktrace_web_framework_noise",
+            "category": "stacktrace",
+            "semantic": false,
+            "num_lines": 46,
+            "target_lines": [
+              42,
+              43,
+              44
+            ],
+            "roc_auc": 0.907,
+            "top5_hit": 1.0,
+            "recall_at_5": 0.3333,
+            "latency_ms": 7033.85,
+            "tokens_read": 1047,
+            "top5_lines": [
+              42,
+              0,
+              45,
+              1,
+              17
+            ]
+          },
+          {
+            "id": "stacktrace_rust_tokio_noise",
+            "category": "stacktrace",
+            "semantic": false,
+            "num_lines": 39,
+            "target_lines": [
+              0,
+              13,
+              14
+            ],
+            "roc_auc": 0.963,
+            "top5_hit": 1.0,
+            "recall_at_5": 1.0,
+            "latency_ms": 6164.66,
+            "tokens_read": 1174,
+            "top5_lines": [
+              0,
+              2,
+              3,
+              14,
+              13
+            ]
+          },
+          {
+            "id": "repo_file_list_oauth_semantic",
+            "category": "file_list",
+            "semantic": true,
+            "num_lines": 57,
+            "target_lines": [
+              34,
+              35
+            ],
+            "roc_auc": 1.0,
+            "top5_hit": 1.0,
+            "recall_at_5": 1.0,
+            "latency_ms": 2375.57,
+            "tokens_read": 453,
+            "top5_lines": [
+              34,
+              35,
+              23,
+              20,
+              36
+            ]
+          },
+          {
+            "id": "repo_file_list_k8s_tls_semantic",
+            "category": "file_list",
+            "semantic": true,
+            "num_lines": 44,
+            "target_lines": [
+              29,
+              30
+            ],
+            "roc_auc": 0.9881,
+            "top5_hit": 1.0,
+            "recall_at_5": 1.0,
+            "latency_ms": 2024.91,
+            "tokens_read": 373,
+            "top5_lines": [
+              29,
+              3,
+              30,
+              19,
+              28
+            ]
+          },
+          {
+            "id": "transcript_compaction_port_decision",
+            "category": "transcript",
+            "semantic": true,
+            "num_lines": 45,
+            "target_lines": [
+              11,
+              12
+            ],
+            "roc_auc": 0.9767,
+            "top5_hit": 1.0,
+            "recall_at_5": 1.0,
+            "latency_ms": 8583.4,
+            "tokens_read": 1317,
+            "top5_lines": [
+              10,
+              11,
+              12,
+              3,
+              13
+            ]
+          },
+          {
+            "id": "transcript_compaction_schema_constraint",
+            "category": "transcript",
+            "semantic": true,
+            "num_lines": 41,
+            "target_lines": [
+              8,
+              9
+            ],
+            "roc_auc": 0.9359,
+            "top5_hit": 1.0,
+            "recall_at_5": 0.5,
+            "latency_ms": 7238.15,
+            "tokens_read": 1208,
+            "top5_lines": [
+              8,
+              1,
+              10,
+              6,
+              7
+            ]
+          }
+        ]
+      },
+      "calibrated_loocv": {
+        "summary": {
+          "cases": 14,
+          "mean_roc_auc": 0.8997,
+          "mean_top5_hit": 0.7143,
+          "mean_recall_at_5": 0.5476,
+          "mean_latency_ms": 4699.21,
+          "semantic_mean_roc_auc": 0.8844,
+          "semantic_mean_top5_hit": 0.6,
+          "lexical_mean_roc_auc": 0.9379,
+          "lexical_mean_top5_hit": 1.0,
+          "by_category": {
+            "file_list": {
+              "cases": 2,
+              "mean_roc_auc": 1.0,
+              "mean_top5_hit": 1.0
+            },
+            "python_code": {
+              "cases": 3,
+              "mean_roc_auc": 0.8546,
+              "mean_top5_hit": 0.3333
+            },
+            "rust_code": {
+              "cases": 3,
+              "mean_roc_auc": 0.7811,
+              "mean_top5_hit": 0.3333
+            },
+            "stacktrace": {
+              "cases": 2,
+              "mean_roc_auc": 0.9357,
+              "mean_top5_hit": 1.0
+            },
+            "test_log": {
+              "cases": 2,
+              "mean_roc_auc": 0.9401,
+              "mean_top5_hit": 1.0
+            },
+            "transcript": {
+              "cases": 2,
+              "mean_roc_auc": 0.9686,
+              "mean_top5_hit": 1.0
+            }
+          }
+        },
+        "cases": [
+          {
+            "id": "py_timing_auth_semantic",
+            "category": "python_code",
+            "semantic": true,
+            "num_lines": 80,
+            "target_lines": [
+              68,
+              69
+            ],
+            "roc_auc": 0.8718,
+            "top5_hit": 0.0,
+            "recall_at_5": 0.0,
+            "latency_ms": 5025.26,
+            "tokens_read": 681,
+            "top5_lines": [
+              63,
+              6,
+              29,
+              67,
+              48
+            ]
+          },
+          {
+            "id": "py_cache_race_semantic",
+            "category": "python_code",
+            "semantic": true,
+            "num_lines": 75,
+            "target_lines": [
+              58,
+              60
+            ],
+            "roc_auc": 0.863,
+            "top5_hit": 0.0,
+            "recall_at_5": 0.0,
+            "latency_ms": 4235.14,
+            "tokens_read": 684,
+            "top5_lines": [
+              24,
+              68,
+              2,
+              12,
+              18
+            ]
+          },
+          {
+            "id": "py_sql_pagination_semantic",
+            "category": "python_code",
+            "semantic": true,
+            "num_lines": 78,
+            "target_lines": [
+              52,
+              53
+            ],
+            "roc_auc": 0.8289,
+            "top5_hit": 1.0,
+            "recall_at_5": 0.5,
+            "latency_ms": 3974.35,
+            "tokens_read": 658,
+            "top5_lines": [
+              59,
+              57,
+              53,
+              34,
+              35
+            ]
+          },
+          {
+            "id": "rs_deadlock_lock_order_semantic",
+            "category": "rust_code",
+            "semantic": true,
+            "num_lines": 73,
+            "target_lines": [
+              50,
+              51,
+              52
+            ],
+            "roc_auc": 0.7095,
+            "top5_hit": 0.0,
+            "recall_at_5": 0.0,
+            "latency_ms": 3031.4,
+            "tokens_read": 532,
+            "top5_lines": [
+              12,
+              31,
+              26,
+              37,
+              11
+            ]
+          },
+          {
+            "id": "rs_utf8_slice_panic_semantic",
+            "category": "rust_code",
+            "semantic": true,
+            "num_lines": 68,
+            "target_lines": [
+              42,
+              43
+            ],
+            "roc_auc": 0.6894,
+            "top5_hit": 0.0,
+            "recall_at_5": 0.0,
+            "latency_ms": 3312.54,
+            "tokens_read": 542,
+            "top5_lines": [
+              13,
+              31,
+              37,
+              38,
+              11
+            ]
+          },
+          {
+            "id": "rs_retry_backoff_overflow",
+            "category": "rust_code",
+            "semantic": true,
+            "num_lines": 55,
+            "target_lines": [
+              40
+            ],
+            "roc_auc": 0.9444,
+            "top5_hit": 1.0,
+            "recall_at_5": 1.0,
+            "latency_ms": 2919.81,
+            "tokens_read": 505,
+            "top5_lines": [
+              39,
+              45,
+              41,
+              40,
+              3
+            ]
+          },
+          {
+            "id": "pytest_log_buried_failure",
+            "category": "test_log",
+            "semantic": false,
+            "num_lines": 57,
+            "target_lines": [
+              24,
+              51,
+              55
+            ],
+            "roc_auc": 0.9815,
+            "top5_hit": 1.0,
+            "recall_at_5": 1.0,
+            "latency_ms": 5987.92,
+            "tokens_read": 996,
+            "top5_lines": [
+              38,
+              55,
+              24,
+              51,
+              56
+            ]
+          },
+          {
+            "id": "cargo_test_log_buried_failure",
+            "category": "test_log",
+            "semantic": false,
+            "num_lines": 49,
+            "target_lines": [
+              26,
+              39,
+              40
+            ],
+            "roc_auc": 0.8986,
+            "top5_hit": 1.0,
+            "recall_at_5": 0.3333,
+            "latency_ms": 3882.0,
+            "tokens_read": 709,
+            "top5_lines": [
+              26,
+              38,
+              37,
+              29,
+              42
+            ]
+          },
+          {
+            "id": "stacktrace_web_framework_noise",
+            "category": "stacktrace",
+            "semantic": false,
+            "num_lines": 46,
+            "target_lines": [
+              42,
+              43,
+              44
+            ],
+            "roc_auc": 0.8992,
+            "top5_hit": 1.0,
+            "recall_at_5": 0.3333,
+            "latency_ms": 7033.85,
+            "tokens_read": 1047,
+            "top5_lines": [
+              42,
+              45,
+              1,
+              0,
+              17
+            ]
+          },
+          {
+            "id": "stacktrace_rust_tokio_noise",
+            "category": "stacktrace",
+            "semantic": false,
+            "num_lines": 39,
+            "target_lines": [
+              0,
+              13,
+              14
+            ],
+            "roc_auc": 0.9722,
+            "top5_hit": 1.0,
+            "recall_at_5": 1.0,
+            "latency_ms": 6164.66,
+            "tokens_read": 1174,
+            "top5_lines": [
+              0,
+              2,
+              14,
+              18,
+              13
+            ]
+          },
+          {
+            "id": "repo_file_list_oauth_semantic",
+            "category": "file_list",
+            "semantic": true,
+            "num_lines": 57,
+            "target_lines": [
+              34,
+              35
+            ],
+            "roc_auc": 1.0,
+            "top5_hit": 1.0,
+            "recall_at_5": 1.0,
+            "latency_ms": 2375.57,
+            "tokens_read": 453,
+            "top5_lines": [
+              34,
+              35,
+              23,
+              20,
+              33
+            ]
+          },
+          {
+            "id": "repo_file_list_k8s_tls_semantic",
+            "category": "file_list",
+            "semantic": true,
+            "num_lines": 44,
+            "target_lines": [
+              29,
+              30
+            ],
+            "roc_auc": 1.0,
+            "top5_hit": 1.0,
+            "recall_at_5": 1.0,
+            "latency_ms": 2024.91,
+            "tokens_read": 373,
+            "top5_lines": [
+              29,
+              30,
+              3,
+              19,
+              28
+            ]
+          },
+          {
+            "id": "transcript_compaction_port_decision",
+            "category": "transcript",
+            "semantic": true,
+            "num_lines": 45,
+            "target_lines": [
+              11,
+              12
+            ],
+            "roc_auc": 0.9884,
+            "top5_hit": 1.0,
+            "recall_at_5": 1.0,
+            "latency_ms": 8583.4,
+            "tokens_read": 1317,
+            "top5_lines": [
+              11,
+              10,
+              12,
+              13,
+              3
+            ]
+          },
+          {
+            "id": "transcript_compaction_schema_constraint",
+            "category": "transcript",
+            "semantic": true,
+            "num_lines": 41,
+            "target_lines": [
+              8,
+              9
+            ],
+            "roc_auc": 0.9487,
+            "top5_hit": 1.0,
+            "recall_at_5": 0.5,
+            "latency_ms": 7238.15,
+            "tokens_read": 1208,
+            "top5_lines": [
+              8,
+              10,
+              7,
+              1,
+              6
+            ]
+          }
+        ]
+      },
+      "per_head_diagnostics": [
+        {
+          "layer": 11,
+          "head": 4,
+          "raw_mean_roc_auc": 0.8926,
+          "neutral_sub_mean_roc_auc": 0.9111
+        },
+        {
+          "layer": 11,
+          "head": 3,
+          "raw_mean_roc_auc": 0.8587,
+          "neutral_sub_mean_roc_auc": 0.8863
+        },
+        {
+          "layer": 11,
+          "head": 6,
+          "raw_mean_roc_auc": 0.8335,
+          "neutral_sub_mean_roc_auc": 0.8823
+        },
+        {
+          "layer": 7,
+          "head": 2,
+          "raw_mean_roc_auc": 0.8434,
+          "neutral_sub_mean_roc_auc": 0.8811
+        },
+        {
+          "layer": 7,
+          "head": 6,
+          "raw_mean_roc_auc": 0.8204,
+          "neutral_sub_mean_roc_auc": 0.872
+        },
+        {
+          "layer": 7,
+          "head": 0,
+          "raw_mean_roc_auc": 0.8119,
+          "neutral_sub_mean_roc_auc": 0.8663
+        },
+        {
+          "layer": 11,
+          "head": 0,
+          "raw_mean_roc_auc": 0.8044,
+          "neutral_sub_mean_roc_auc": 0.86
+        },
+        {
+          "layer": 11,
+          "head": 7,
+          "raw_mean_roc_auc": 0.8371,
+          "neutral_sub_mean_roc_auc": 0.86
+        },
+        {
+          "layer": 11,
+          "head": 5,
+          "raw_mean_roc_auc": 0.7972,
+          "neutral_sub_mean_roc_auc": 0.8299
+        },
+        {
+          "layer": 7,
+          "head": 1,
+          "raw_mean_roc_auc": 0.801,
+          "neutral_sub_mean_roc_auc": 0.8262
+        },
+        {
+          "layer": 11,
+          "head": 2,
+          "raw_mean_roc_auc": 0.7661,
+          "neutral_sub_mean_roc_auc": 0.824
+        },
+        {
+          "layer": 11,
+          "head": 1,
+          "raw_mean_roc_auc": 0.7688,
+          "neutral_sub_mean_roc_auc": 0.8226
+        },
+        {
+          "layer": 7,
+          "head": 3,
+          "raw_mean_roc_auc": 0.7671,
+          "neutral_sub_mean_roc_auc": 0.8155
+        },
+        {
+          "layer": 3,
+          "head": 7,
+          "raw_mean_roc_auc": 0.7276,
+          "neutral_sub_mean_roc_auc": 0.8124
+        },
+        {
+          "layer": 7,
+          "head": 7,
+          "raw_mean_roc_auc": 0.7381,
+          "neutral_sub_mean_roc_auc": 0.7901
+        },
+        {
+          "layer": 3,
+          "head": 4,
+          "raw_mean_roc_auc": 0.6624,
+          "neutral_sub_mean_roc_auc": 0.7847
+        },
+        {
+          "layer": 7,
+          "head": 5,
+          "raw_mean_roc_auc": 0.6951,
+          "neutral_sub_mean_roc_auc": 0.7819
+        },
+        {
+          "layer": 7,
+          "head": 4,
+          "raw_mean_roc_auc": 0.7097,
+          "neutral_sub_mean_roc_auc": 0.7546
+        },
+        {
+          "layer": 3,
+          "head": 5,
+          "raw_mean_roc_auc": 0.6387,
+          "neutral_sub_mean_roc_auc": 0.7402
+        },
+        {
+          "layer": 3,
+          "head": 0,
+          "raw_mean_roc_auc": 0.6319,
+          "neutral_sub_mean_roc_auc": 0.7343
+        },
+        {
+          "layer": 3,
+          "head": 1,
+          "raw_mean_roc_auc": 0.6173,
+          "neutral_sub_mean_roc_auc": 0.7071
+        },
+        {
+          "layer": 3,
+          "head": 6,
+          "raw_mean_roc_auc": 0.5733,
+          "neutral_sub_mean_roc_auc": 0.6672
+        },
+        {
+          "layer": 3,
+          "head": 3,
+          "raw_mean_roc_auc": 0.6108,
+          "neutral_sub_mean_roc_auc": 0.6544
+        },
+        {
+          "layer": 3,
+          "head": 2,
+          "raw_mean_roc_auc": 0.6189,
+          "neutral_sub_mean_roc_auc": 0.6088
+        }
+      ],
+      "peak_rss_mb": 2598.51
+    },
+    "med": {
+      "stop_layer": 16,
+      "read_layers": [
+        3,
+        7,
+        11,
+        15
+      ],
+      "raw": {
+        "summary": {
+          "cases": 14,
+          "mean_roc_auc": 0.8068,
+          "mean_top5_hit": 0.5714,
+          "mean_recall_at_5": 0.4167,
+          "mean_latency_ms": 5913.19,
+          "semantic_mean_roc_auc": 0.7635,
+          "semantic_mean_top5_hit": 0.4,
+          "lexical_mean_roc_auc": 0.9151,
+          "lexical_mean_top5_hit": 1.0,
+          "by_category": {
+            "file_list": {
+              "cases": 2,
+              "mean_roc_auc": 0.9703,
+              "mean_top5_hit": 1.0
+            },
+            "python_code": {
+              "cases": 3,
+              "mean_roc_auc": 0.657,
+              "mean_top5_hit": 0.0
+            },
+            "rust_code": {
+              "cases": 3,
+              "mean_roc_auc": 0.6121,
+              "mean_top5_hit": 0.0
+            },
+            "stacktrace": {
+              "cases": 2,
+              "mean_roc_auc": 0.9335,
+              "mean_top5_hit": 1.0
+            },
+            "test_log": {
+              "cases": 2,
+              "mean_roc_auc": 0.8967,
+              "mean_top5_hit": 1.0
+            },
+            "transcript": {
+              "cases": 2,
+              "mean_roc_auc": 0.9435,
+              "mean_top5_hit": 1.0
+            }
+          }
+        },
+        "cases": [
+          {
+            "id": "py_timing_auth_semantic",
+            "category": "python_code",
+            "semantic": true,
+            "num_lines": 80,
+            "target_lines": [
+              68,
+              69
+            ],
+            "roc_auc": 0.6218,
+            "top5_hit": 0.0,
+            "recall_at_5": 0.0,
+            "latency_ms": 5341.38,
+            "tokens_read": 681,
+            "top5_lines": [
+              63,
+              0,
+              78,
+              12,
+              29
+            ]
+          },
+          {
+            "id": "py_cache_race_semantic",
+            "category": "python_code",
+            "semantic": true,
+            "num_lines": 75,
+            "target_lines": [
+              58,
+              60
+            ],
+            "roc_auc": 0.6781,
+            "top5_hit": 0.0,
+            "recall_at_5": 0.0,
+            "latency_ms": 4146.5,
+            "tokens_read": 684,
+            "top5_lines": [
+              18,
+              2,
+              0,
+              12,
+              24
+            ]
+          },
+          {
+            "id": "py_sql_pagination_semantic",
+            "category": "python_code",
+            "semantic": true,
+            "num_lines": 78,
+            "target_lines": [
+              52,
+              53
+            ],
+            "roc_auc": 0.6711,
+            "top5_hit": 0.0,
+            "recall_at_5": 0.0,
+            "latency_ms": 4326.39,
+            "tokens_read": 658,
+            "top5_lines": [
+              43,
+              34,
+              10,
+              19,
+              58
+            ]
+          },
+          {
+            "id": "rs_deadlock_lock_order_semantic",
+            "category": "rust_code",
+            "semantic": true,
+            "num_lines": 73,
+            "target_lines": [
+              50,
+              51,
+              52
+            ],
+            "roc_auc": 0.5619,
+            "top5_hit": 0.0,
+            "recall_at_5": 0.0,
+            "latency_ms": 3659.5,
+            "tokens_read": 532,
+            "top5_lines": [
+              0,
+              10,
+              1,
+              4,
+              12
+            ]
+          },
+          {
+            "id": "rs_utf8_slice_panic_semantic",
+            "category": "rust_code",
+            "semantic": true,
+            "num_lines": 68,
+            "target_lines": [
+              42,
+              43
+            ],
+            "roc_auc": 0.5152,
+            "top5_hit": 0.0,
+            "recall_at_5": 0.0,
+            "latency_ms": 3409.27,
+            "tokens_read": 542,
+            "top5_lines": [
+              0,
+              31,
+              13,
+              3,
+              10
+            ]
+          },
+          {
+            "id": "rs_retry_backoff_overflow",
+            "category": "rust_code",
+            "semantic": true,
+            "num_lines": 55,
+            "target_lines": [
+              40
+            ],
+            "roc_auc": 0.7593,
+            "top5_hit": 0.0,
+            "recall_at_5": 0.0,
+            "latency_ms": 3269.58,
+            "tokens_read": 505,
+            "top5_lines": [
+              3,
+              0,
+              39,
+              10,
+              45
+            ]
+          },
+          {
+            "id": "pytest_log_buried_failure",
+            "category": "test_log",
+            "semantic": false,
+            "num_lines": 57,
+            "target_lines": [
+              24,
+              51,
+              55
+            ],
+            "roc_auc": 0.9383,
+            "top5_hit": 1.0,
+            "recall_at_5": 0.3333,
+            "latency_ms": 6679.66,
+            "tokens_read": 996,
+            "top5_lines": [
+              38,
+              0,
+              55,
+              54,
+              56
+            ]
+          },
+          {
+            "id": "cargo_test_log_buried_failure",
+            "category": "test_log",
+            "semantic": false,
+            "num_lines": 49,
+            "target_lines": [
+              26,
+              39,
+              40
+            ],
+            "roc_auc": 0.8551,
+            "top5_hit": 1.0,
+            "recall_at_5": 0.6667,
+            "latency_ms": 5313.72,
+            "tokens_read": 709,
+            "top5_lines": [
+              38,
+              39,
+              26,
+              37,
+              0
+            ]
+          },
+          {
+            "id": "stacktrace_web_framework_noise",
+            "category": "stacktrace",
+            "semantic": false,
+            "num_lines": 46,
+            "target_lines": [
+              42,
+              43,
+              44
+            ],
+            "roc_auc": 0.9225,
+            "top5_hit": 1.0,
+            "recall_at_5": 0.6667,
+            "latency_ms": 9016.88,
+            "tokens_read": 1047,
+            "top5_lines": [
+              0,
+              45,
+              42,
+              1,
+              44
+            ]
+          },
+          {
+            "id": "stacktrace_rust_tokio_noise",
+            "category": "stacktrace",
+            "semantic": false,
+            "num_lines": 39,
+            "target_lines": [
+              0,
+              13,
+              14
+            ],
+            "roc_auc": 0.9444,
+            "top5_hit": 1.0,
+            "recall_at_5": 0.6667,
+            "latency_ms": 12280.49,
+            "tokens_read": 1174,
+            "top5_lines": [
+              0,
+              2,
+              15,
+              13,
+              3
+            ]
+          },
+          {
+            "id": "repo_file_list_oauth_semantic",
+            "category": "file_list",
+            "semantic": true,
+            "num_lines": 57,
+            "target_lines": [
+              34,
+              35
+            ],
+            "roc_auc": 1.0,
+            "top5_hit": 1.0,
+            "recall_at_5": 1.0,
+            "latency_ms": 3203.6,
+            "tokens_read": 453,
+            "top5_lines": [
+              34,
+              35,
+              0,
+              1,
+              5
+            ]
+          },
+          {
+            "id": "repo_file_list_k8s_tls_semantic",
+            "category": "file_list",
+            "semantic": true,
+            "num_lines": 44,
+            "target_lines": [
+              29,
+              30
+            ],
+            "roc_auc": 0.9405,
+            "top5_hit": 1.0,
+            "recall_at_5": 1.0,
+            "latency_ms": 2622.22,
+            "tokens_read": 373,
+            "top5_lines": [
+              0,
+              3,
+              29,
+              1,
+              30
+            ]
+          },
+          {
+            "id": "transcript_compaction_port_decision",
+            "category": "transcript",
+            "semantic": true,
+            "num_lines": 45,
+            "target_lines": [
+              11,
+              12
+            ],
+            "roc_auc": 0.9767,
+            "top5_hit": 1.0,
+            "recall_at_5": 1.0,
+            "latency_ms": 10711.34,
+            "tokens_read": 1317,
+            "top5_lines": [
+              10,
+              11,
+              12,
+              0,
+              26
+            ]
+          },
+          {
+            "id": "transcript_compaction_schema_constraint",
+            "category": "transcript",
+            "semantic": true,
+            "num_lines": 41,
+            "target_lines": [
+              8,
+              9
+            ],
+            "roc_auc": 0.9103,
+            "top5_hit": 1.0,
+            "recall_at_5": 0.5,
+            "latency_ms": 8804.09,
+            "tokens_read": 1208,
+            "top5_lines": [
+              0,
+              1,
+              8,
+              10,
+              6
+            ]
+          }
+        ]
+      },
+      "neutral_subtracted": {
+        "summary": {
+          "cases": 14,
+          "mean_roc_auc": 0.8779,
+          "mean_top5_hit": 0.7857,
+          "mean_recall_at_5": 0.5952,
+          "mean_latency_ms": 5950.84,
+          "semantic_mean_roc_auc": 0.8529,
+          "semantic_mean_top5_hit": 0.7,
+          "lexical_mean_roc_auc": 0.9405,
+          "lexical_mean_top5_hit": 1.0,
+          "by_category": {
+            "file_list": {
+              "cases": 2,
+              "mean_roc_auc": 1.0,
+              "mean_top5_hit": 1.0
+            },
+            "python_code": {
+              "cases": 3,
+              "mean_roc_auc": 0.7836,
+              "mean_top5_hit": 0.3333
+            },
+            "rust_code": {
+              "cases": 3,
+              "mean_roc_auc": 0.7514,
+              "mean_top5_hit": 0.6667
+            },
+            "stacktrace": {
+              "cases": 2,
+              "mean_roc_auc": 0.9434,
+              "mean_top5_hit": 1.0
+            },
+            "test_log": {
+              "cases": 2,
+              "mean_roc_auc": 0.9375,
+              "mean_top5_hit": 1.0
+            },
+            "transcript": {
+              "cases": 2,
+              "mean_roc_auc": 0.9621,
+              "mean_top5_hit": 1.0
+            }
+          }
+        },
+        "cases": [
+          {
+            "id": "py_timing_auth_semantic",
+            "category": "python_code",
+            "semantic": true,
+            "num_lines": 80,
+            "target_lines": [
+              68,
+              69
+            ],
+            "roc_auc": 0.8077,
+            "top5_hit": 0.0,
+            "recall_at_5": 0.0,
+            "latency_ms": 5371.42,
+            "tokens_read": 681,
+            "top5_lines": [
+              63,
+              29,
+              6,
+              78,
+              4
+            ]
+          },
+          {
+            "id": "py_cache_race_semantic",
+            "category": "python_code",
+            "semantic": true,
+            "num_lines": 75,
+            "target_lines": [
+              58,
+              60
+            ],
+            "roc_auc": 0.7603,
+            "top5_hit": 0.0,
+            "recall_at_5": 0.0,
+            "latency_ms": 4598.77,
+            "tokens_read": 684,
+            "top5_lines": [
+              24,
+              18,
+              2,
+              12,
+              68
+            ]
+          },
+          {
+            "id": "py_sql_pagination_semantic",
+            "category": "python_code",
+            "semantic": true,
+            "num_lines": 78,
+            "target_lines": [
+              52,
+              53
+            ],
+            "roc_auc": 0.7829,
+            "top5_hit": 1.0,
+            "recall_at_5": 0.5,
+            "latency_ms": 4458.48,
+            "tokens_read": 658,
+            "top5_lines": [
+              53,
+              34,
+              43,
+              59,
+              14
+            ]
+          },
+          {
+            "id": "rs_deadlock_lock_order_semantic",
+            "category": "rust_code",
+            "semantic": true,
+            "num_lines": 73,
+            "target_lines": [
+              50,
+              51,
+              52
+            ],
+            "roc_auc": 0.681,
+            "top5_hit": 1.0,
+            "recall_at_5": 0.3333,
+            "latency_ms": 3816.11,
+            "tokens_read": 532,
+            "top5_lines": [
+              1,
+              12,
+              11,
+              26,
+              50
+            ]
+          },
+          {
+            "id": "rs_utf8_slice_panic_semantic",
+            "category": "rust_code",
+            "semantic": true,
+            "num_lines": 68,
+            "target_lines": [
+              42,
+              43
+            ],
+            "roc_auc": 0.6288,
+            "top5_hit": 0.0,
+            "recall_at_5": 0.0,
+            "latency_ms": 4118.61,
+            "tokens_read": 542,
+            "top5_lines": [
+              31,
+              13,
+              37,
+              0,
+              38
+            ]
+          },
+          {
+            "id": "rs_retry_backoff_overflow",
+            "category": "rust_code",
+            "semantic": true,
+            "num_lines": 55,
+            "target_lines": [
+              40
+            ],
+            "roc_auc": 0.9444,
+            "top5_hit": 1.0,
+            "recall_at_5": 1.0,
+            "latency_ms": 3954.73,
+            "tokens_read": 505,
+            "top5_lines": [
+              39,
+              3,
+              45,
+              40,
+              22
+            ]
+          },
+          {
+            "id": "pytest_log_buried_failure",
+            "category": "test_log",
+            "semantic": false,
+            "num_lines": 57,
+            "target_lines": [
+              24,
+              51,
+              55
+            ],
+            "roc_auc": 0.9691,
+            "top5_hit": 1.0,
+            "recall_at_5": 1.0,
+            "latency_ms": 7177.91,
+            "tokens_read": 996,
+            "top5_lines": [
+              38,
+              55,
+              56,
+              24,
+              51
+            ]
+          },
+          {
+            "id": "cargo_test_log_buried_failure",
+            "category": "test_log",
+            "semantic": false,
+            "num_lines": 49,
+            "target_lines": [
+              26,
+              39,
+              40
+            ],
+            "roc_auc": 0.9058,
+            "top5_hit": 1.0,
+            "recall_at_5": 0.6667,
+            "latency_ms": 5422.39,
+            "tokens_read": 709,
+            "top5_lines": [
+              39,
+              38,
+              26,
+              29,
+              37
+            ]
+          },
+          {
+            "id": "stacktrace_web_framework_noise",
+            "category": "stacktrace",
+            "semantic": false,
+            "num_lines": 46,
+            "target_lines": [
+              42,
+              43,
+              44
+            ],
+            "roc_auc": 0.9147,
+            "top5_hit": 1.0,
+            "recall_at_5": 0.3333,
+            "latency_ms": 8518.65,
+            "tokens_read": 1047,
+            "top5_lines": [
+              42,
+              0,
+              1,
+              45,
+              17
+            ]
+          },
+          {
+            "id": "stacktrace_rust_tokio_noise",
+            "category": "stacktrace",
+            "semantic": false,
+            "num_lines": 39,
+            "target_lines": [
+              0,
+              13,
+              14
+            ],
+            "roc_auc": 0.9722,
+            "top5_hit": 1.0,
+            "recall_at_5": 1.0,
+            "latency_ms": 9272.3,
+            "tokens_read": 1174,
+            "top5_lines": [
+              0,
+              2,
+              13,
+              3,
+              14
+            ]
+          },
+          {
+            "id": "repo_file_list_oauth_semantic",
+            "category": "file_list",
+            "semantic": true,
+            "num_lines": 57,
+            "target_lines": [
+              34,
+              35
+            ],
+            "roc_auc": 1.0,
+            "top5_hit": 1.0,
+            "recall_at_5": 1.0,
+            "latency_ms": 3448.41,
+            "tokens_read": 453,
+            "top5_lines": [
+              34,
+              35,
+              36,
+              23,
+              37
+            ]
+          },
+          {
+            "id": "repo_file_list_k8s_tls_semantic",
+            "category": "file_list",
+            "semantic": true,
+            "num_lines": 44,
+            "target_lines": [
+              29,
+              30
+            ],
+            "roc_auc": 1.0,
+            "top5_hit": 1.0,
+            "recall_at_5": 1.0,
+            "latency_ms": 2871.15,
+            "tokens_read": 373,
+            "top5_lines": [
+              29,
+              30,
+              3,
+              19,
+              28
+            ]
+          },
+          {
+            "id": "transcript_compaction_port_decision",
+            "category": "transcript",
+            "semantic": true,
+            "num_lines": 45,
+            "target_lines": [
+              11,
+              12
+            ],
+            "roc_auc": 0.9884,
+            "top5_hit": 1.0,
+            "recall_at_5": 1.0,
+            "latency_ms": 11136.07,
+            "tokens_read": 1317,
+            "top5_lines": [
+              11,
+              10,
+              12,
+              3,
+              13
+            ]
+          },
+          {
+            "id": "transcript_compaction_schema_constraint",
+            "category": "transcript",
+            "semantic": true,
+            "num_lines": 41,
+            "target_lines": [
+              8,
+              9
+            ],
+            "roc_auc": 0.9359,
+            "top5_hit": 1.0,
+            "recall_at_5": 0.5,
+            "latency_ms": 9146.7,
+            "tokens_read": 1208,
+            "top5_lines": [
+              8,
+              10,
+              6,
+              1,
+              7
+            ]
+          }
+        ]
+      },
+      "calibrated_loocv": {
+        "summary": {
+          "cases": 14,
+          "mean_roc_auc": 0.8982,
+          "mean_top5_hit": 0.7857,
+          "mean_recall_at_5": 0.5714,
+          "mean_latency_ms": 5950.84,
+          "semantic_mean_roc_auc": 0.8834,
+          "semantic_mean_top5_hit": 0.7,
+          "lexical_mean_roc_auc": 0.9352,
+          "lexical_mean_top5_hit": 1.0,
+          "by_category": {
+            "file_list": {
+              "cases": 2,
+              "mean_roc_auc": 1.0,
+              "mean_top5_hit": 1.0
+            },
+            "python_code": {
+              "cases": 3,
+              "mean_roc_auc": 0.8417,
+              "mean_top5_hit": 0.3333
+            },
+            "rust_code": {
+              "cases": 3,
+              "mean_roc_auc": 0.7867,
+              "mean_top5_hit": 0.6667
+            },
+            "stacktrace": {
+              "cases": 2,
+              "mean_roc_auc": 0.9443,
+              "mean_top5_hit": 1.0
+            },
+            "test_log": {
+              "cases": 2,
+              "mean_roc_auc": 0.9261,
+              "mean_top5_hit": 1.0
+            },
+            "transcript": {
+              "cases": 2,
+              "mean_roc_auc": 0.9744,
+              "mean_top5_hit": 1.0
+            }
+          }
+        },
+        "cases": [
+          {
+            "id": "py_timing_auth_semantic",
+            "category": "python_code",
+            "semantic": true,
+            "num_lines": 80,
+            "target_lines": [
+              68,
+              69
+            ],
+            "roc_auc": 0.859,
+            "top5_hit": 0.0,
+            "recall_at_5": 0.0,
+            "latency_ms": 5371.42,
+            "tokens_read": 681,
+            "top5_lines": [
+              63,
+              78,
+              29,
+              6,
+              48
+            ]
+          },
+          {
+            "id": "py_cache_race_semantic",
+            "category": "python_code",
+            "semantic": true,
+            "num_lines": 75,
+            "target_lines": [
+              58,
+              60
+            ],
+            "roc_auc": 0.8767,
+            "top5_hit": 0.0,
+            "recall_at_5": 0.0,
+            "latency_ms": 4598.77,
+            "tokens_read": 684,
+            "top5_lines": [
+              24,
+              18,
+              68,
+              12,
+              2
+            ]
+          },
+          {
+            "id": "py_sql_pagination_semantic",
+            "category": "python_code",
+            "semantic": true,
+            "num_lines": 78,
+            "target_lines": [
+              52,
+              53
+            ],
+            "roc_auc": 0.7895,
+            "top5_hit": 1.0,
+            "recall_at_5": 0.5,
+            "latency_ms": 4458.48,
+            "tokens_read": 658,
+            "top5_lines": [
+              59,
+              53,
+              57,
+              43,
+              71
+            ]
+          },
+          {
+            "id": "rs_deadlock_lock_order_semantic",
+            "category": "rust_code",
+            "semantic": true,
+            "num_lines": 73,
+            "target_lines": [
+              50,
+              51,
+              52
+            ],
+            "roc_auc": 0.7,
+            "top5_hit": 1.0,
+            "recall_at_5": 0.3333,
+            "latency_ms": 3816.11,
+            "tokens_read": 532,
+            "top5_lines": [
+              12,
+              26,
+              11,
+              31,
+              50
+            ]
+          },
+          {
+            "id": "rs_utf8_slice_panic_semantic",
+            "category": "rust_code",
+            "semantic": true,
+            "num_lines": 68,
+            "target_lines": [
+              42,
+              43
+            ],
+            "roc_auc": 0.697,
+            "top5_hit": 0.0,
+            "recall_at_5": 0.0,
+            "latency_ms": 4118.61,
+            "tokens_read": 542,
+            "top5_lines": [
+              31,
+              13,
+              37,
+              44,
+              38
+            ]
+          },
+          {
+            "id": "rs_retry_backoff_overflow",
+            "category": "rust_code",
+            "semantic": true,
+            "num_lines": 55,
+            "target_lines": [
+              40
+            ],
+            "roc_auc": 0.963,
+            "top5_hit": 1.0,
+            "recall_at_5": 1.0,
+            "latency_ms": 3954.73,
+            "tokens_read": 505,
+            "top5_lines": [
+              39,
+              45,
+              40,
+              41,
+              4
+            ]
+          },
+          {
+            "id": "pytest_log_buried_failure",
+            "category": "test_log",
+            "semantic": false,
+            "num_lines": 57,
+            "target_lines": [
+              24,
+              51,
+              55
+            ],
+            "roc_auc": 0.9753,
+            "top5_hit": 1.0,
+            "recall_at_5": 1.0,
+            "latency_ms": 7177.91,
+            "tokens_read": 996,
+            "top5_lines": [
+              38,
+              55,
+              24,
+              56,
+              51
+            ]
+          },
+          {
+            "id": "cargo_test_log_buried_failure",
+            "category": "test_log",
+            "semantic": false,
+            "num_lines": 49,
+            "target_lines": [
+              26,
+              39,
+              40
+            ],
+            "roc_auc": 0.8768,
+            "top5_hit": 1.0,
+            "recall_at_5": 0.3333,
+            "latency_ms": 5422.39,
+            "tokens_read": 709,
+            "top5_lines": [
+              26,
+              38,
+              37,
+              47,
+              29
+            ]
+          },
+          {
+            "id": "stacktrace_web_framework_noise",
+            "category": "stacktrace",
+            "semantic": false,
+            "num_lines": 46,
+            "target_lines": [
+              42,
+              43,
+              44
+            ],
+            "roc_auc": 0.907,
+            "top5_hit": 1.0,
+            "recall_at_5": 0.3333,
+            "latency_ms": 8518.65,
+            "tokens_read": 1047,
+            "top5_lines": [
+              42,
+              45,
+              0,
+              1,
+              17
+            ]
+          },
+          {
+            "id": "stacktrace_rust_tokio_noise",
+            "category": "stacktrace",
+            "semantic": false,
+            "num_lines": 39,
+            "target_lines": [
+              0,
+              13,
+              14
+            ],
+            "roc_auc": 0.9815,
+            "top5_hit": 1.0,
+            "recall_at_5": 1.0,
+            "latency_ms": 9272.3,
+            "tokens_read": 1174,
+            "top5_lines": [
+              0,
+              2,
+              14,
+              13,
+              18
+            ]
+          },
+          {
+            "id": "repo_file_list_oauth_semantic",
+            "category": "file_list",
+            "semantic": true,
+            "num_lines": 57,
+            "target_lines": [
+              34,
+              35
+            ],
+            "roc_auc": 1.0,
+            "top5_hit": 1.0,
+            "recall_at_5": 1.0,
+            "latency_ms": 3448.41,
+            "tokens_read": 453,
+            "top5_lines": [
+              34,
+              35,
+              36,
+              33,
+              20
+            ]
+          },
+          {
+            "id": "repo_file_list_k8s_tls_semantic",
+            "category": "file_list",
+            "semantic": true,
+            "num_lines": 44,
+            "target_lines": [
+              29,
+              30
+            ],
+            "roc_auc": 1.0,
+            "top5_hit": 1.0,
+            "recall_at_5": 1.0,
+            "latency_ms": 2871.15,
+            "tokens_read": 373,
+            "top5_lines": [
+              29,
+              30,
+              3,
+              19,
+              28
+            ]
+          },
+          {
+            "id": "transcript_compaction_port_decision",
+            "category": "transcript",
+            "semantic": true,
+            "num_lines": 45,
+            "target_lines": [
+              11,
+              12
+            ],
+            "roc_auc": 1.0,
+            "top5_hit": 1.0,
+            "recall_at_5": 1.0,
+            "latency_ms": 11136.07,
+            "tokens_read": 1317,
+            "top5_lines": [
+              11,
+              12,
+              10,
+              13,
+              3
+            ]
+          },
+          {
+            "id": "transcript_compaction_schema_constraint",
+            "category": "transcript",
+            "semantic": true,
+            "num_lines": 41,
+            "target_lines": [
+              8,
+              9
+            ],
+            "roc_auc": 0.9487,
+            "top5_hit": 1.0,
+            "recall_at_5": 0.5,
+            "latency_ms": 9146.7,
+            "tokens_read": 1208,
+            "top5_lines": [
+              8,
+              10,
+              7,
+              6,
+              1
+            ]
+          }
+        ]
+      },
+      "per_head_diagnostics": [
+        {
+          "layer": 15,
+          "head": 5,
+          "raw_mean_roc_auc": 0.8755,
+          "neutral_sub_mean_roc_auc": 0.9233
+        },
+        {
+          "layer": 11,
+          "head": 4,
+          "raw_mean_roc_auc": 0.8926,
+          "neutral_sub_mean_roc_auc": 0.9111
+        },
+        {
+          "layer": 11,
+          "head": 3,
+          "raw_mean_roc_auc": 0.8587,
+          "neutral_sub_mean_roc_auc": 0.8863
+        },
+        {
+          "layer": 11,
+          "head": 6,
+          "raw_mean_roc_auc": 0.8335,
+          "neutral_sub_mean_roc_auc": 0.8823
+        },
+        {
+          "layer": 7,
+          "head": 2,
+          "raw_mean_roc_auc": 0.8434,
+          "neutral_sub_mean_roc_auc": 0.8811
+        },
+        {
+          "layer": 15,
+          "head": 2,
+          "raw_mean_roc_auc": 0.8275,
+          "neutral_sub_mean_roc_auc": 0.8753
+        },
+        {
+          "layer": 7,
+          "head": 6,
+          "raw_mean_roc_auc": 0.8204,
+          "neutral_sub_mean_roc_auc": 0.872
+        },
+        {
+          "layer": 15,
+          "head": 1,
+          "raw_mean_roc_auc": 0.8239,
+          "neutral_sub_mean_roc_auc": 0.8707
+        },
+        {
+          "layer": 15,
+          "head": 3,
+          "raw_mean_roc_auc": 0.7725,
+          "neutral_sub_mean_roc_auc": 0.8682
+        },
+        {
+          "layer": 7,
+          "head": 0,
+          "raw_mean_roc_auc": 0.8119,
+          "neutral_sub_mean_roc_auc": 0.8663
+        },
+        {
+          "layer": 11,
+          "head": 0,
+          "raw_mean_roc_auc": 0.8044,
+          "neutral_sub_mean_roc_auc": 0.86
+        },
+        {
+          "layer": 11,
+          "head": 7,
+          "raw_mean_roc_auc": 0.8371,
+          "neutral_sub_mean_roc_auc": 0.86
+        },
+        {
+          "layer": 15,
+          "head": 0,
+          "raw_mean_roc_auc": 0.7903,
+          "neutral_sub_mean_roc_auc": 0.8453
+        },
+        {
+          "layer": 11,
+          "head": 5,
+          "raw_mean_roc_auc": 0.7972,
+          "neutral_sub_mean_roc_auc": 0.8299
+        },
+        {
+          "layer": 7,
+          "head": 1,
+          "raw_mean_roc_auc": 0.801,
+          "neutral_sub_mean_roc_auc": 0.8262
+        },
+        {
+          "layer": 11,
+          "head": 2,
+          "raw_mean_roc_auc": 0.7661,
+          "neutral_sub_mean_roc_auc": 0.824
+        },
+        {
+          "layer": 11,
+          "head": 1,
+          "raw_mean_roc_auc": 0.7688,
+          "neutral_sub_mean_roc_auc": 0.8226
+        },
+        {
+          "layer": 7,
+          "head": 3,
+          "raw_mean_roc_auc": 0.7671,
+          "neutral_sub_mean_roc_auc": 0.8155
+        },
+        {
+          "layer": 3,
+          "head": 7,
+          "raw_mean_roc_auc": 0.7276,
+          "neutral_sub_mean_roc_auc": 0.8124
+        },
+        {
+          "layer": 7,
+          "head": 7,
+          "raw_mean_roc_auc": 0.7381,
+          "neutral_sub_mean_roc_auc": 0.7901
+        },
+        {
+          "layer": 3,
+          "head": 4,
+          "raw_mean_roc_auc": 0.6624,
+          "neutral_sub_mean_roc_auc": 0.7847
+        },
+        {
+          "layer": 7,
+          "head": 5,
+          "raw_mean_roc_auc": 0.6951,
+          "neutral_sub_mean_roc_auc": 0.7819
+        },
+        {
+          "layer": 15,
+          "head": 7,
+          "raw_mean_roc_auc": 0.6946,
+          "neutral_sub_mean_roc_auc": 0.7616
+        },
+        {
+          "layer": 7,
+          "head": 4,
+          "raw_mean_roc_auc": 0.7097,
+          "neutral_sub_mean_roc_auc": 0.7546
+        },
+        {
+          "layer": 15,
+          "head": 4,
+          "raw_mean_roc_auc": 0.697,
+          "neutral_sub_mean_roc_auc": 0.7542
+        },
+        {
+          "layer": 15,
+          "head": 6,
+          "raw_mean_roc_auc": 0.6802,
+          "neutral_sub_mean_roc_auc": 0.7509
+        },
+        {
+          "layer": 3,
+          "head": 5,
+          "raw_mean_roc_auc": 0.6387,
+          "neutral_sub_mean_roc_auc": 0.7402
+        },
+        {
+          "layer": 3,
+          "head": 0,
+          "raw_mean_roc_auc": 0.6319,
+          "neutral_sub_mean_roc_auc": 0.7343
+        },
+        {
+          "layer": 3,
+          "head": 1,
+          "raw_mean_roc_auc": 0.6173,
+          "neutral_sub_mean_roc_auc": 0.7071
+        },
+        {
+          "layer": 3,
+          "head": 6,
+          "raw_mean_roc_auc": 0.5733,
+          "neutral_sub_mean_roc_auc": 0.6672
+        },
+        {
+          "layer": 3,
+          "head": 3,
+          "raw_mean_roc_auc": 0.6108,
+          "neutral_sub_mean_roc_auc": 0.6544
+        },
+        {
+          "layer": 3,
+          "head": 2,
+          "raw_mean_roc_auc": 0.6189,
+          "neutral_sub_mean_roc_auc": 0.6088
+        }
+      ],
+      "peak_rss_mb": 3065.64
+    },
+    "max": {
+      "stop_layer": 24,
+      "read_layers": [
+        3,
+        7,
+        11,
+        15,
+        19,
+        23
+      ],
+      "raw": {
+        "summary": {
+          "cases": 14,
+          "mean_roc_auc": 0.7923,
+          "mean_top5_hit": 0.5714,
+          "mean_recall_at_5": 0.3571,
+          "mean_latency_ms": 11440.32,
+          "semantic_mean_roc_auc": 0.7484,
+          "semantic_mean_top5_hit": 0.4,
+          "lexical_mean_roc_auc": 0.902,
+          "lexical_mean_top5_hit": 1.0,
+          "by_category": {
+            "file_list": {
+              "cases": 2,
+              "mean_roc_auc": 0.9524,
+              "mean_top5_hit": 1.0
+            },
+            "python_code": {
+              "cases": 3,
+              "mean_roc_auc": 0.6279,
+              "mean_top5_hit": 0.0
+            },
+            "rust_code": {
+              "cases": 3,
+              "mean_roc_auc": 0.6188,
+              "mean_top5_hit": 0.0
+            },
+            "stacktrace": {
+              "cases": 2,
+              "mean_roc_auc": 0.9342,
+              "mean_top5_hit": 1.0
+            },
+            "test_log": {
+              "cases": 2,
+              "mean_roc_auc": 0.8699,
+              "mean_top5_hit": 1.0
+            },
+            "transcript": {
+              "cases": 2,
+              "mean_roc_auc": 0.9196,
+              "mean_top5_hit": 1.0
+            }
+          }
+        },
+        "cases": [
+          {
+            "id": "py_timing_auth_semantic",
+            "category": "python_code",
+            "semantic": true,
+            "num_lines": 80,
+            "target_lines": [
+              68,
+              69
+            ],
+            "roc_auc": 0.6154,
+            "top5_hit": 0.0,
+            "recall_at_5": 0.0,
+            "latency_ms": 12240.25,
+            "tokens_read": 681,
+            "top5_lines": [
+              63,
+              0,
+              78,
+              12,
+              34
+            ]
+          },
+          {
+            "id": "py_cache_race_semantic",
+            "category": "python_code",
+            "semantic": true,
+            "num_lines": 75,
+            "target_lines": [
+              58,
+              60
+            ],
+            "roc_auc": 0.6301,
+            "top5_hit": 0.0,
+            "recall_at_5": 0.0,
+            "latency_ms": 9611.85,
+            "tokens_read": 684,
+            "top5_lines": [
+              18,
+              12,
+              2,
+              0,
+              24
+            ]
+          },
+          {
+            "id": "py_sql_pagination_semantic",
+            "category": "python_code",
+            "semantic": true,
+            "num_lines": 78,
+            "target_lines": [
+              52,
+              53
+            ],
+            "roc_auc": 0.6382,
+            "top5_hit": 0.0,
+            "recall_at_5": 0.0,
+            "latency_ms": 8441.61,
+            "tokens_read": 658,
+            "top5_lines": [
+              10,
+              43,
+              34,
+              19,
+              0
+            ]
+          },
+          {
+            "id": "rs_deadlock_lock_order_semantic",
+            "category": "rust_code",
+            "semantic": true,
+            "num_lines": 73,
+            "target_lines": [
+              50,
+              51,
+              52
+            ],
+            "roc_auc": 0.5524,
+            "top5_hit": 0.0,
+            "recall_at_5": 0.0,
+            "latency_ms": 6736.69,
+            "tokens_read": 532,
+            "top5_lines": [
+              10,
+              4,
+              0,
+              1,
+              11
+            ]
+          },
+          {
+            "id": "rs_utf8_slice_panic_semantic",
+            "category": "rust_code",
+            "semantic": true,
+            "num_lines": 68,
+            "target_lines": [
+              42,
+              43
+            ],
+            "roc_auc": 0.5076,
+            "top5_hit": 0.0,
+            "recall_at_5": 0.0,
+            "latency_ms": 7284.84,
+            "tokens_read": 542,
+            "top5_lines": [
+              0,
+              3,
+              31,
+              10,
+              13
+            ]
+          },
+          {
+            "id": "rs_retry_backoff_overflow",
+            "category": "rust_code",
+            "semantic": true,
+            "num_lines": 55,
+            "target_lines": [
+              40
+            ],
+            "roc_auc": 0.7963,
+            "top5_hit": 0.0,
+            "recall_at_5": 0.0,
+            "latency_ms": 6028.82,
+            "tokens_read": 505,
+            "top5_lines": [
+              3,
+              0,
+              39,
+              10,
+              4
+            ]
+          },
+          {
+            "id": "pytest_log_buried_failure",
+            "category": "test_log",
+            "semantic": false,
+            "num_lines": 57,
+            "target_lines": [
+              24,
+              51,
+              55
+            ],
+            "roc_auc": 0.9136,
+            "top5_hit": 1.0,
+            "recall_at_5": 0.3333,
+            "latency_ms": 11547.6,
+            "tokens_read": 996,
+            "top5_lines": [
+              0,
+              38,
+              55,
+              54,
+              46
+            ]
+          },
+          {
+            "id": "cargo_test_log_buried_failure",
+            "category": "test_log",
+            "semantic": false,
+            "num_lines": 49,
+            "target_lines": [
+              26,
+              39,
+              40
+            ],
+            "roc_auc": 0.8261,
+            "top5_hit": 1.0,
+            "recall_at_5": 0.3333,
+            "latency_ms": 8542.82,
+            "tokens_read": 709,
+            "top5_lines": [
+              39,
+              37,
+              0,
+              38,
+              48
+            ]
+          },
+          {
+            "id": "stacktrace_web_framework_noise",
+            "category": "stacktrace",
+            "semantic": false,
+            "num_lines": 46,
+            "target_lines": [
+              42,
+              43,
+              44
+            ],
+            "roc_auc": 0.9147,
+            "top5_hit": 1.0,
+            "recall_at_5": 0.6667,
+            "latency_ms": 17214.6,
+            "tokens_read": 1047,
+            "top5_lines": [
+              0,
+              45,
+              1,
+              42,
+              44
+            ]
+          },
+          {
+            "id": "stacktrace_rust_tokio_noise",
+            "category": "stacktrace",
+            "semantic": false,
+            "num_lines": 39,
+            "target_lines": [
+              0,
+              13,
+              14
+            ],
+            "roc_auc": 0.9537,
+            "top5_hit": 1.0,
+            "recall_at_5": 0.6667,
+            "latency_ms": 16328.3,
+            "tokens_read": 1174,
+            "top5_lines": [
+              0,
+              2,
+              15,
+              13,
+              1
+            ]
+          },
+          {
+            "id": "repo_file_list_oauth_semantic",
+            "category": "file_list",
+            "semantic": true,
+            "num_lines": 57,
+            "target_lines": [
+              34,
+              35
+            ],
+            "roc_auc": 1.0,
+            "top5_hit": 1.0,
+            "recall_at_5": 1.0,
+            "latency_ms": 5793.23,
+            "tokens_read": 453,
+            "top5_lines": [
+              34,
+              35,
+              0,
+              1,
+              5
+            ]
+          },
+          {
+            "id": "repo_file_list_k8s_tls_semantic",
+            "category": "file_list",
+            "semantic": true,
+            "num_lines": 44,
+            "target_lines": [
+              29,
+              30
+            ],
+            "roc_auc": 0.9048,
+            "top5_hit": 1.0,
+            "recall_at_5": 0.5,
+            "latency_ms": 4466.88,
+            "tokens_read": 373,
+            "top5_lines": [
+              0,
+              3,
+              1,
+              29,
+              19
+            ]
+          },
+          {
+            "id": "transcript_compaction_port_decision",
+            "category": "transcript",
+            "semantic": true,
+            "num_lines": 45,
+            "target_lines": [
+              11,
+              12
+            ],
+            "roc_auc": 0.9419,
+            "top5_hit": 1.0,
+            "recall_at_5": 1.0,
+            "latency_ms": 19487.64,
+            "tokens_read": 1317,
+            "top5_lines": [
+              10,
+              0,
+              11,
+              1,
+              12
+            ]
+          },
+          {
+            "id": "transcript_compaction_schema_constraint",
+            "category": "transcript",
+            "semantic": true,
+            "num_lines": 41,
+            "target_lines": [
+              8,
+              9
+            ],
+            "roc_auc": 0.8974,
+            "top5_hit": 1.0,
+            "recall_at_5": 0.5,
+            "latency_ms": 26439.41,
+            "tokens_read": 1208,
+            "top5_lines": [
+              0,
+              1,
+              10,
+              8,
+              6
+            ]
+          }
+        ]
+      },
+      "neutral_subtracted": {
+        "summary": {
+          "cases": 14,
+          "mean_roc_auc": 0.8731,
+          "mean_top5_hit": 0.7857,
+          "mean_recall_at_5": 0.5714,
+          "mean_latency_ms": 11278.45,
+          "semantic_mean_roc_auc": 0.8503,
+          "semantic_mean_top5_hit": 0.7,
+          "lexical_mean_roc_auc": 0.93,
+          "lexical_mean_top5_hit": 1.0,
+          "by_category": {
+            "file_list": {
+              "cases": 2,
+              "mean_roc_auc": 1.0,
+              "mean_top5_hit": 1.0
+            },
+            "python_code": {
+              "cases": 3,
+              "mean_roc_auc": 0.7766,
+              "mean_top5_hit": 0.3333
+            },
+            "rust_code": {
+              "cases": 3,
+              "mean_roc_auc": 0.7535,
+              "mean_top5_hit": 0.6667
+            },
+            "stacktrace": {
+              "cases": 2,
+              "mean_roc_auc": 0.9365,
+              "mean_top5_hit": 1.0
+            },
+            "test_log": {
+              "cases": 2,
+              "mean_roc_auc": 0.9235,
+              "mean_top5_hit": 1.0
+            },
+            "transcript": {
+              "cases": 2,
+              "mean_roc_auc": 0.9563,
+              "mean_top5_hit": 1.0
+            }
+          }
+        },
+        "cases": [
+          {
+            "id": "py_timing_auth_semantic",
+            "category": "python_code",
+            "semantic": true,
+            "num_lines": 80,
+            "target_lines": [
+              68,
+              69
+            ],
+            "roc_auc": 0.8141,
+            "top5_hit": 0.0,
+            "recall_at_5": 0.0,
+            "latency_ms": 9394.01,
+            "tokens_read": 681,
+            "top5_lines": [
+              63,
+              78,
+              29,
+              34,
+              4
+            ]
+          },
+          {
+            "id": "py_cache_race_semantic",
+            "category": "python_code",
+            "semantic": true,
+            "num_lines": 75,
+            "target_lines": [
+              58,
+              60
+            ],
+            "roc_auc": 0.7329,
+            "top5_hit": 0.0,
+            "recall_at_5": 0.0,
+            "latency_ms": 8339.57,
+            "tokens_read": 684,
+            "top5_lines": [
+              18,
+              24,
+              2,
+              40,
+              68
+            ]
+          },
+          {
+            "id": "py_sql_pagination_semantic",
+            "category": "python_code",
+            "semantic": true,
+            "num_lines": 78,
+            "target_lines": [
+              52,
+              53
+            ],
+            "roc_auc": 0.7829,
+            "top5_hit": 1.0,
+            "recall_at_5": 0.5,
+            "latency_ms": 7806.71,
+            "tokens_read": 658,
+            "top5_lines": [
+              35,
+              53,
+              14,
+              12,
+              34
+            ]
+          },
+          {
+            "id": "rs_deadlock_lock_order_semantic",
+            "category": "rust_code",
+            "semantic": true,
+            "num_lines": 73,
+            "target_lines": [
+              50,
+              51,
+              52
+            ],
+            "roc_auc": 0.6762,
+            "top5_hit": 1.0,
+            "recall_at_5": 0.3333,
+            "latency_ms": 8230.77,
+            "tokens_read": 532,
+            "top5_lines": [
+              11,
+              1,
+              12,
+              50,
+              26
+            ]
+          },
+          {
+            "id": "rs_utf8_slice_panic_semantic",
+            "category": "rust_code",
+            "semantic": true,
+            "num_lines": 68,
+            "target_lines": [
+              42,
+              43
+            ],
+            "roc_auc": 0.6212,
+            "top5_hit": 0.0,
+            "recall_at_5": 0.0,
+            "latency_ms": 7999.61,
+            "tokens_read": 542,
+            "top5_lines": [
+              31,
+              13,
+              37,
+              0,
+              11
+            ]
+          },
+          {
+            "id": "rs_retry_backoff_overflow",
+            "category": "rust_code",
+            "semantic": true,
+            "num_lines": 55,
+            "target_lines": [
+              40
+            ],
+            "roc_auc": 0.963,
+            "top5_hit": 1.0,
+            "recall_at_5": 1.0,
+            "latency_ms": 6143.9,
+            "tokens_read": 505,
+            "top5_lines": [
+              39,
+              4,
+              40,
+              29,
+              3
+            ]
+          },
+          {
+            "id": "pytest_log_buried_failure",
+            "category": "test_log",
+            "semantic": false,
+            "num_lines": 57,
+            "target_lines": [
+              24,
+              51,
+              55
+            ],
+            "roc_auc": 0.963,
+            "top5_hit": 1.0,
+            "recall_at_5": 0.6667,
+            "latency_ms": 11627.95,
+            "tokens_read": 996,
+            "top5_lines": [
+              38,
+              55,
+              56,
+              24,
+              39
+            ]
+          },
+          {
+            "id": "cargo_test_log_buried_failure",
+            "category": "test_log",
+            "semantic": false,
+            "num_lines": 49,
+            "target_lines": [
+              26,
+              39,
+              40
+            ],
+            "roc_auc": 0.8841,
+            "top5_hit": 1.0,
+            "recall_at_5": 0.6667,
+            "latency_ms": 9587.71,
+            "tokens_read": 709,
+            "top5_lines": [
+              39,
+              37,
+              38,
+              47,
+              26
+            ]
+          },
+          {
+            "id": "stacktrace_web_framework_noise",
+            "category": "stacktrace",
+            "semantic": false,
+            "num_lines": 46,
+            "target_lines": [
+              42,
+              43,
+              44
+            ],
+            "roc_auc": 0.8915,
+            "top5_hit": 1.0,
+            "recall_at_5": 0.3333,
+            "latency_ms": 18760.41,
+            "tokens_read": 1047,
+            "top5_lines": [
+              0,
+              42,
+              1,
+              45,
+              17
+            ]
+          },
+          {
+            "id": "stacktrace_rust_tokio_noise",
+            "category": "stacktrace",
+            "semantic": false,
+            "num_lines": 39,
+            "target_lines": [
+              0,
+              13,
+              14
+            ],
+            "roc_auc": 0.9815,
+            "top5_hit": 1.0,
+            "recall_at_5": 1.0,
+            "latency_ms": 18189.44,
+            "tokens_read": 1174,
+            "top5_lines": [
+              0,
+              2,
+              14,
+              13,
+              3
+            ]
+          },
+          {
+            "id": "repo_file_list_oauth_semantic",
+            "category": "file_list",
+            "semantic": true,
+            "num_lines": 57,
+            "target_lines": [
+              34,
+              35
+            ],
+            "roc_auc": 1.0,
+            "top5_hit": 1.0,
+            "recall_at_5": 1.0,
+            "latency_ms": 5547.37,
+            "tokens_read": 453,
+            "top5_lines": [
+              34,
+              35,
+              36,
+              37,
+              23
+            ]
+          },
+          {
+            "id": "repo_file_list_k8s_tls_semantic",
+            "category": "file_list",
+            "semantic": true,
+            "num_lines": 44,
+            "target_lines": [
+              29,
+              30
+            ],
+            "roc_auc": 1.0,
+            "top5_hit": 1.0,
+            "recall_at_5": 1.0,
+            "latency_ms": 5512.86,
+            "tokens_read": 373,
+            "top5_lines": [
+              29,
+              30,
+              19,
+              3,
+              41
+            ]
+          },
+          {
+            "id": "transcript_compaction_port_decision",
+            "category": "transcript",
+            "semantic": true,
+            "num_lines": 45,
+            "target_lines": [
+              11,
+              12
+            ],
+            "roc_auc": 0.9767,
+            "top5_hit": 1.0,
+            "recall_at_5": 1.0,
+            "latency_ms": 25322.63,
+            "tokens_read": 1317,
+            "top5_lines": [
+              10,
+              11,
+              12,
+              13,
+              3
+            ]
+          },
+          {
+            "id": "transcript_compaction_schema_constraint",
+            "category": "transcript",
+            "semantic": true,
+            "num_lines": 41,
+            "target_lines": [
+              8,
+              9
+            ],
+            "roc_auc": 0.9359,
+            "top5_hit": 1.0,
+            "recall_at_5": 0.5,
+            "latency_ms": 15435.36,
+            "tokens_read": 1208,
+            "top5_lines": [
+              10,
+              8,
+              6,
+              1,
+              7
+            ]
+          }
+        ]
+      },
+      "calibrated_loocv": {
+        "summary": {
+          "cases": 14,
+          "mean_roc_auc": 0.8927,
+          "mean_top5_hit": 0.7857,
+          "mean_recall_at_5": 0.631,
+          "mean_latency_ms": 11278.45,
+          "semantic_mean_roc_auc": 0.8751,
+          "semantic_mean_top5_hit": 0.7,
+          "lexical_mean_roc_auc": 0.9367,
+          "lexical_mean_top5_hit": 1.0,
+          "by_category": {
+            "file_list": {
+              "cases": 2,
+              "mean_roc_auc": 1.0,
+              "mean_top5_hit": 1.0
+            },
+            "python_code": {
+              "cases": 3,
+              "mean_roc_auc": 0.8239,
+              "mean_top5_hit": 0.3333
+            },
+            "rust_code": {
+              "cases": 3,
+              "mean_roc_auc": 0.7768,
+              "mean_top5_hit": 0.6667
+            },
+            "stacktrace": {
+              "cases": 2,
+              "mean_roc_auc": 0.9365,
+              "mean_top5_hit": 1.0
+            },
+            "test_log": {
+              "cases": 2,
+              "mean_roc_auc": 0.9369,
+              "mean_top5_hit": 1.0
+            },
+            "transcript": {
+              "cases": 2,
+              "mean_roc_auc": 0.9744,
+              "mean_top5_hit": 1.0
+            }
+          }
+        },
+        "cases": [
+          {
+            "id": "py_timing_auth_semantic",
+            "category": "python_code",
+            "semantic": true,
+            "num_lines": 80,
+            "target_lines": [
+              68,
+              69
+            ],
+            "roc_auc": 0.859,
+            "top5_hit": 0.0,
+            "recall_at_5": 0.0,
+            "latency_ms": 9394.01,
+            "tokens_read": 681,
+            "top5_lines": [
+              63,
+              78,
+              29,
+              34,
+              6
+            ]
+          },
+          {
+            "id": "py_cache_race_semantic",
+            "category": "python_code",
+            "semantic": true,
+            "num_lines": 75,
+            "target_lines": [
+              58,
+              60
+            ],
+            "roc_auc": 0.8562,
+            "top5_hit": 0.0,
+            "recall_at_5": 0.0,
+            "latency_ms": 8339.57,
+            "tokens_read": 684,
+            "top5_lines": [
+              24,
+              18,
+              40,
+              68,
+              12
+            ]
+          },
+          {
+            "id": "py_sql_pagination_semantic",
+            "category": "python_code",
+            "semantic": true,
+            "num_lines": 78,
+            "target_lines": [
+              52,
+              53
+            ],
+            "roc_auc": 0.7566,
+            "top5_hit": 1.0,
+            "recall_at_5": 0.5,
+            "latency_ms": 7806.71,
+            "tokens_read": 658,
+            "top5_lines": [
+              12,
+              35,
+              57,
+              53,
+              59
+            ]
+          },
+          {
+            "id": "rs_deadlock_lock_order_semantic",
+            "category": "rust_code",
+            "semantic": true,
+            "num_lines": 73,
+            "target_lines": [
+              50,
+              51,
+              52
+            ],
+            "roc_auc": 0.6857,
+            "top5_hit": 1.0,
+            "recall_at_5": 0.3333,
+            "latency_ms": 8230.77,
+            "tokens_read": 532,
+            "top5_lines": [
+              12,
+              11,
+              26,
+              50,
+              1
+            ]
+          },
+          {
+            "id": "rs_utf8_slice_panic_semantic",
+            "category": "rust_code",
+            "semantic": true,
+            "num_lines": 68,
+            "target_lines": [
+              42,
+              43
+            ],
+            "roc_auc": 0.6818,
+            "top5_hit": 0.0,
+            "recall_at_5": 0.0,
+            "latency_ms": 7999.61,
+            "tokens_read": 542,
+            "top5_lines": [
+              31,
+              13,
+              37,
+              38,
+              44
+            ]
+          },
+          {
+            "id": "rs_retry_backoff_overflow",
+            "category": "rust_code",
+            "semantic": true,
+            "num_lines": 55,
+            "target_lines": [
+              40
+            ],
+            "roc_auc": 0.963,
+            "top5_hit": 1.0,
+            "recall_at_5": 1.0,
+            "latency_ms": 6143.9,
+            "tokens_read": 505,
+            "top5_lines": [
+              39,
+              45,
+              40,
+              41,
+              4
+            ]
+          },
+          {
+            "id": "pytest_log_buried_failure",
+            "category": "test_log",
+            "semantic": false,
+            "num_lines": 57,
+            "target_lines": [
+              24,
+              51,
+              55
+            ],
+            "roc_auc": 0.9753,
+            "top5_hit": 1.0,
+            "recall_at_5": 1.0,
+            "latency_ms": 11627.95,
+            "tokens_read": 996,
+            "top5_lines": [
+              38,
+              55,
+              24,
+              56,
+              51
+            ]
+          },
+          {
+            "id": "cargo_test_log_buried_failure",
+            "category": "test_log",
+            "semantic": false,
+            "num_lines": 49,
+            "target_lines": [
+              26,
+              39,
+              40
+            ],
+            "roc_auc": 0.8986,
+            "top5_hit": 1.0,
+            "recall_at_5": 0.6667,
+            "latency_ms": 9587.71,
+            "tokens_read": 709,
+            "top5_lines": [
+              26,
+              37,
+              38,
+              47,
+              39
+            ]
+          },
+          {
+            "id": "stacktrace_web_framework_noise",
+            "category": "stacktrace",
+            "semantic": false,
+            "num_lines": 46,
+            "target_lines": [
+              42,
+              43,
+              44
+            ],
+            "roc_auc": 0.8915,
+            "top5_hit": 1.0,
+            "recall_at_5": 0.3333,
+            "latency_ms": 18760.41,
+            "tokens_read": 1047,
+            "top5_lines": [
+              42,
+              0,
+              45,
+              1,
+              17
+            ]
+          },
+          {
+            "id": "stacktrace_rust_tokio_noise",
+            "category": "stacktrace",
+            "semantic": false,
+            "num_lines": 39,
+            "target_lines": [
+              0,
+              13,
+              14
+            ],
+            "roc_auc": 0.9815,
+            "top5_hit": 1.0,
+            "recall_at_5": 1.0,
+            "latency_ms": 18189.44,
+            "tokens_read": 1174,
+            "top5_lines": [
+              0,
+              2,
+              14,
+              13,
+              18
+            ]
+          },
+          {
+            "id": "repo_file_list_oauth_semantic",
+            "category": "file_list",
+            "semantic": true,
+            "num_lines": 57,
+            "target_lines": [
+              34,
+              35
+            ],
+            "roc_auc": 1.0,
+            "top5_hit": 1.0,
+            "recall_at_5": 1.0,
+            "latency_ms": 5547.37,
+            "tokens_read": 453,
+            "top5_lines": [
+              34,
+              35,
+              36,
+              33,
+              20
+            ]
+          },
+          {
+            "id": "repo_file_list_k8s_tls_semantic",
+            "category": "file_list",
+            "semantic": true,
+            "num_lines": 44,
+            "target_lines": [
+              29,
+              30
+            ],
+            "roc_auc": 1.0,
+            "top5_hit": 1.0,
+            "recall_at_5": 1.0,
+            "latency_ms": 5512.86,
+            "tokens_read": 373,
+            "top5_lines": [
+              29,
+              30,
+              3,
+              19,
+              28
+            ]
+          },
+          {
+            "id": "transcript_compaction_port_decision",
+            "category": "transcript",
+            "semantic": true,
+            "num_lines": 45,
+            "target_lines": [
+              11,
+              12
+            ],
+            "roc_auc": 1.0,
+            "top5_hit": 1.0,
+            "recall_at_5": 1.0,
+            "latency_ms": 25322.63,
+            "tokens_read": 1317,
+            "top5_lines": [
+              11,
+              12,
+              10,
+              13,
+              3
+            ]
+          },
+          {
+            "id": "transcript_compaction_schema_constraint",
+            "category": "transcript",
+            "semantic": true,
+            "num_lines": 41,
+            "target_lines": [
+              8,
+              9
+            ],
+            "roc_auc": 0.9487,
+            "top5_hit": 1.0,
+            "recall_at_5": 1.0,
+            "latency_ms": 15435.36,
+            "tokens_read": 1208,
+            "top5_lines": [
+              10,
+              8,
+              7,
+              6,
+              9
+            ]
+          }
+        ]
+      },
+      "per_head_diagnostics": [
+        {
+          "layer": 15,
+          "head": 5,
+          "raw_mean_roc_auc": 0.8755,
+          "neutral_sub_mean_roc_auc": 0.9233
+        },
+        {
+          "layer": 11,
+          "head": 4,
+          "raw_mean_roc_auc": 0.8926,
+          "neutral_sub_mean_roc_auc": 0.9111
+        },
+        {
+          "layer": 11,
+          "head": 3,
+          "raw_mean_roc_auc": 0.8587,
+          "neutral_sub_mean_roc_auc": 0.8863
+        },
+        {
+          "layer": 11,
+          "head": 6,
+          "raw_mean_roc_auc": 0.8335,
+          "neutral_sub_mean_roc_auc": 0.8823
+        },
+        {
+          "layer": 7,
+          "head": 2,
+          "raw_mean_roc_auc": 0.8434,
+          "neutral_sub_mean_roc_auc": 0.8811
+        },
+        {
+          "layer": 19,
+          "head": 0,
+          "raw_mean_roc_auc": 0.8281,
+          "neutral_sub_mean_roc_auc": 0.8807
+        },
+        {
+          "layer": 15,
+          "head": 2,
+          "raw_mean_roc_auc": 0.8275,
+          "neutral_sub_mean_roc_auc": 0.8753
+        },
+        {
+          "layer": 7,
+          "head": 6,
+          "raw_mean_roc_auc": 0.8204,
+          "neutral_sub_mean_roc_auc": 0.872
+        },
+        {
+          "layer": 15,
+          "head": 1,
+          "raw_mean_roc_auc": 0.8239,
+          "neutral_sub_mean_roc_auc": 0.8707
+        },
+        {
+          "layer": 15,
+          "head": 3,
+          "raw_mean_roc_auc": 0.7725,
+          "neutral_sub_mean_roc_auc": 0.8682
+        },
+        {
+          "layer": 7,
+          "head": 0,
+          "raw_mean_roc_auc": 0.8119,
+          "neutral_sub_mean_roc_auc": 0.8663
+        },
+        {
+          "layer": 11,
+          "head": 0,
+          "raw_mean_roc_auc": 0.8044,
+          "neutral_sub_mean_roc_auc": 0.86
+        },
+        {
+          "layer": 11,
+          "head": 7,
+          "raw_mean_roc_auc": 0.8371,
+          "neutral_sub_mean_roc_auc": 0.86
+        },
+        {
+          "layer": 19,
+          "head": 2,
+          "raw_mean_roc_auc": 0.7681,
+          "neutral_sub_mean_roc_auc": 0.8584
+        },
+        {
+          "layer": 19,
+          "head": 3,
+          "raw_mean_roc_auc": 0.7667,
+          "neutral_sub_mean_roc_auc": 0.8496
+        },
+        {
+          "layer": 23,
+          "head": 7,
+          "raw_mean_roc_auc": 0.7444,
+          "neutral_sub_mean_roc_auc": 0.8481
+        },
+        {
+          "layer": 15,
+          "head": 0,
+          "raw_mean_roc_auc": 0.7903,
+          "neutral_sub_mean_roc_auc": 0.8453
+        },
+        {
+          "layer": 19,
+          "head": 7,
+          "raw_mean_roc_auc": 0.7237,
+          "neutral_sub_mean_roc_auc": 0.8449
+        },
+        {
+          "layer": 19,
+          "head": 1,
+          "raw_mean_roc_auc": 0.7597,
+          "neutral_sub_mean_roc_auc": 0.8411
+        },
+        {
+          "layer": 19,
+          "head": 6,
+          "raw_mean_roc_auc": 0.7666,
+          "neutral_sub_mean_roc_auc": 0.8363
+        },
+        {
+          "layer": 23,
+          "head": 0,
+          "raw_mean_roc_auc": 0.7174,
+          "neutral_sub_mean_roc_auc": 0.8303
+        },
+        {
+          "layer": 11,
+          "head": 5,
+          "raw_mean_roc_auc": 0.7972,
+          "neutral_sub_mean_roc_auc": 0.8299
+        },
+        {
+          "layer": 23,
+          "head": 1,
+          "raw_mean_roc_auc": 0.7366,
+          "neutral_sub_mean_roc_auc": 0.8288
+        },
+        {
+          "layer": 23,
+          "head": 2,
+          "raw_mean_roc_auc": 0.6783,
+          "neutral_sub_mean_roc_auc": 0.8287
+        },
+        {
+          "layer": 19,
+          "head": 5,
+          "raw_mean_roc_auc": 0.7746,
+          "neutral_sub_mean_roc_auc": 0.8271
+        },
+        {
+          "layer": 19,
+          "head": 4,
+          "raw_mean_roc_auc": 0.6347,
+          "neutral_sub_mean_roc_auc": 0.8264
+        },
+        {
+          "layer": 7,
+          "head": 1,
+          "raw_mean_roc_auc": 0.801,
+          "neutral_sub_mean_roc_auc": 0.8262
+        },
+        {
+          "layer": 11,
+          "head": 2,
+          "raw_mean_roc_auc": 0.7661,
+          "neutral_sub_mean_roc_auc": 0.824
+        },
+        {
+          "layer": 11,
+          "head": 1,
+          "raw_mean_roc_auc": 0.7688,
+          "neutral_sub_mean_roc_auc": 0.8226
+        },
+        {
+          "layer": 23,
+          "head": 5,
+          "raw_mean_roc_auc": 0.7022,
+          "neutral_sub_mean_roc_auc": 0.8224
+        },
+        {
+          "layer": 23,
+          "head": 3,
+          "raw_mean_roc_auc": 0.7206,
+          "neutral_sub_mean_roc_auc": 0.8177
+        },
+        {
+          "layer": 7,
+          "head": 3,
+          "raw_mean_roc_auc": 0.7671,
+          "neutral_sub_mean_roc_auc": 0.8155
+        },
+        {
+          "layer": 3,
+          "head": 7,
+          "raw_mean_roc_auc": 0.7276,
+          "neutral_sub_mean_roc_auc": 0.8124
+        },
+        {
+          "layer": 7,
+          "head": 7,
+          "raw_mean_roc_auc": 0.7381,
+          "neutral_sub_mean_roc_auc": 0.7901
+        },
+        {
+          "layer": 3,
+          "head": 4,
+          "raw_mean_roc_auc": 0.6624,
+          "neutral_sub_mean_roc_auc": 0.7847
+        },
+        {
+          "layer": 7,
+          "head": 5,
+          "raw_mean_roc_auc": 0.6951,
+          "neutral_sub_mean_roc_auc": 0.7819
+        },
+        {
+          "layer": 15,
+          "head": 7,
+          "raw_mean_roc_auc": 0.6946,
+          "neutral_sub_mean_roc_auc": 0.7616
+        },
+        {
+          "layer": 23,
+          "head": 6,
+          "raw_mean_roc_auc": 0.6714,
+          "neutral_sub_mean_roc_auc": 0.7591
+        },
+        {
+          "layer": 7,
+          "head": 4,
+          "raw_mean_roc_auc": 0.7097,
+          "neutral_sub_mean_roc_auc": 0.7546
+        },
+        {
+          "layer": 15,
+          "head": 4,
+          "raw_mean_roc_auc": 0.697,
+          "neutral_sub_mean_roc_auc": 0.7542
+        },
+        {
+          "layer": 15,
+          "head": 6,
+          "raw_mean_roc_auc": 0.6802,
+          "neutral_sub_mean_roc_auc": 0.7509
+        },
+        {
+          "layer": 23,
+          "head": 4,
+          "raw_mean_roc_auc": 0.6717,
+          "neutral_sub_mean_roc_auc": 0.7457
+        },
+        {
+          "layer": 3,
+          "head": 5,
+          "raw_mean_roc_auc": 0.6387,
+          "neutral_sub_mean_roc_auc": 0.7402
+        },
+        {
+          "layer": 3,
+          "head": 0,
+          "raw_mean_roc_auc": 0.6319,
+          "neutral_sub_mean_roc_auc": 0.7343
+        },
+        {
+          "layer": 3,
+          "head": 1,
+          "raw_mean_roc_auc": 0.6173,
+          "neutral_sub_mean_roc_auc": 0.7071
+        },
+        {
+          "layer": 3,
+          "head": 6,
+          "raw_mean_roc_auc": 0.5733,
+          "neutral_sub_mean_roc_auc": 0.6672
+        },
+        {
+          "layer": 3,
+          "head": 3,
+          "raw_mean_roc_auc": 0.6108,
+          "neutral_sub_mean_roc_auc": 0.6544
+        },
+        {
+          "layer": 3,
+          "head": 2,
+          "raw_mean_roc_auc": 0.6189,
+          "neutral_sub_mean_roc_auc": 0.6088
+        }
+      ],
+      "peak_rss_mb": 3887.18
+    }
+  }
+}

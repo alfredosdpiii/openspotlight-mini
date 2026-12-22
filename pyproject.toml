@@ -22,6 +22,9 @@ mlx = [
     "mlx",
     "mlx-lm",
 ]
+eval = [
+    "pyarrow>=15.0",
+]
 
 [project.scripts]
 spotlight = "spotlight_mini.cli:main"

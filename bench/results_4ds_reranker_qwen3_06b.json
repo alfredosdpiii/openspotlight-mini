@@ -1,0 +1,1113 @@
+{
+  "qwen3_reranker_0.6b_chunk8": {
+    "model": "Qwen/Qwen3-Reranker-0.6B",
+    "chunk_size": 8,
+    "load_s": 188.0,
+    "peak_rss_mb": 3381.76,
+    "completed_cases": 38,
+    "num_cases": 38,
+    "summary": {
+      "cases": 38,
+      "mean_roc_auc": 0.6646,
+      "mean_top5_hit": 0.3947,
+      "mean_recall_at_5": 0.2358,
+      "mean_latency_ms": 34449.64,
+      "semantic_mean_roc_auc": 0.6646,
+      "semantic_mean_top5_hit": 0.3947,
+      "lexical_mean_roc_auc": 0.0,
+      "lexical_mean_top5_hit": 0.0,
+      "by_category": {
+        "openai_mrcr": {
+          "cases": 4,
+          "mean_roc_auc": 0.876,
+          "mean_top5_hit": 1.0
+        },
+        "qasper": {
+          "cases": 12,
+          "mean_roc_auc": 0.6564,
+          "mean_top5_hit": 0.5
+        },
+        "repobench_r": {
+          "cases": 12,
+          "mean_roc_auc": 0.6281,
+          "mean_top5_hit": 0.3333
+        },
+        "swe_bench_verified": {
+          "cases": 10,
+          "mean_roc_auc": 0.6337,
+          "mean_top5_hit": 0.1
+        }
+      }
+    },
+    "cases": [
+      {
+        "id": "swe_bench_verified__pylint-dev__pylint-4551",
+        "category": "swe_bench_verified",
+        "semantic": true,
+        "num_lines": 215,
+        "target_lines": [
+          21,
+          214
+        ],
+        "roc_auc": 0.7523,
+        "top5_hit": 0.0,
+        "recall_at_5": 0.0,
+        "latency_ms": 87894.78,
+        "tokens_read": 0,
+        "top5_lines": [
+          16,
+          17,
+          18,
+          19,
+          20
+        ]
+      },
+      {
+        "id": "swe_bench_verified__sphinx-doc__sphinx-10449",
+        "category": "swe_bench_verified",
+        "semantic": true,
+        "num_lines": 190,
+        "target_lines": [
+          61,
+          85,
+          126
+        ],
+        "roc_auc": 0.5018,
+        "top5_hit": 0.0,
+        "recall_at_5": 0.0,
+        "latency_ms": 55090.03,
+        "tokens_read": 0,
+        "top5_lines": [
+          8,
+          9,
+          10,
+          11,
+          12
+        ]
+      },
+      {
+        "id": "swe_bench_verified__pydata__xarray-4075",
+        "category": "swe_bench_verified",
+        "semantic": true,
+        "num_lines": 255,
+        "target_lines": [
+          144
+        ],
+        "roc_auc": 0.25,
+        "top5_hit": 0.0,
+        "recall_at_5": 0.0,
+        "latency_ms": 68620.24,
+        "tokens_read": 0,
+        "top5_lines": [
+          160,
+          161,
+          162,
+          163,
+          164
+        ]
+      },
+      {
+        "id": "swe_bench_verified__django__django-13568",
+        "category": "swe_bench_verified",
+        "semantic": true,
+        "num_lines": 207,
+        "target_lines": [
+          54
+        ],
+        "roc_auc": 0.9442,
+        "top5_hit": 0.0,
+        "recall_at_5": 0.0,
+        "latency_ms": 47159.15,
+        "tokens_read": 0,
+        "top5_lines": [
+          56,
+          57,
+          58,
+          59,
+          60
+        ]
+      },
+      {
+        "id": "swe_bench_verified__django__django-12039",
+        "category": "swe_bench_verified",
+        "semantic": true,
+        "num_lines": 194,
+        "target_lines": [
+          86,
+          88,
+          116
+        ],
+        "roc_auc": 0.8194,
+        "top5_hit": 0.0,
+        "recall_at_5": 0.0,
+        "latency_ms": 46528.49,
+        "tokens_read": 0,
+        "top5_lines": [
+          96,
+          97,
+          98,
+          99,
+          100
+        ]
+      },
+      {
+        "id": "swe_bench_verified__sympy__sympy-20916",
+        "category": "swe_bench_verified",
+        "semantic": true,
+        "num_lines": 88,
+        "target_lines": [
+          9,
+          62
+        ],
+        "roc_auc": 0.8256,
+        "top5_hit": 0.0,
+        "recall_at_5": 0.0,
+        "latency_ms": 11492.11,
+        "tokens_read": 0,
+        "top5_lines": [
+          16,
+          17,
+          18,
+          19,
+          20
+        ]
+      },
+      {
+        "id": "swe_bench_verified__astropy__astropy-14369",
+        "category": "swe_bench_verified",
+        "semantic": true,
+        "num_lines": 68,
+        "target_lines": [
+          19,
+          21,
+          30,
+          40,
+          41,
+          42,
+          43,
+          44,
+          45,
+          46,
+          47,
+          48,
+          49,
+          50,
+          51,
+          52,
+          53,
+          54,
+          55,
+          56,
+          57,
+          58,
+          59,
+          60,
+          61,
+          62,
+          63,
+          64,
+          65,
+          66
+        ],
+        "roc_auc": 0.5439,
+        "top5_hit": 0.0,
+        "recall_at_5": 0.0,
+        "latency_ms": 25077.43,
+        "tokens_read": 0,
+        "top5_lines": [
+          8,
+          9,
+          10,
+          11,
+          12
+        ]
+      },
+      {
+        "id": "swe_bench_verified__sphinx-doc__sphinx-8459",
+        "category": "swe_bench_verified",
+        "semantic": true,
+        "num_lines": 137,
+        "target_lines": [
+          29
+        ],
+        "roc_auc": 0.5551,
+        "top5_hit": 0.0,
+        "recall_at_5": 0.0,
+        "latency_ms": 43112.03,
+        "tokens_read": 0,
+        "top5_lines": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      {
+        "id": "swe_bench_verified__pytest-dev__pytest-7205",
+        "category": "swe_bench_verified",
+        "semantic": true,
+        "num_lines": 80,
+        "target_lines": [
+          1,
+          68
+        ],
+        "roc_auc": 0.4487,
+        "top5_hit": 0.0,
+        "recall_at_5": 0.0,
+        "latency_ms": 25654.88,
+        "tokens_read": 0,
+        "top5_lines": [
+          16,
+          17,
+          18,
+          19,
+          20
+        ]
+      },
+      {
+        "id": "swe_bench_verified__django__django-11099",
+        "category": "swe_bench_verified",
+        "semantic": true,
+        "num_lines": 25,
+        "target_lines": [
+          9,
+          19
+        ],
+        "roc_auc": 0.6957,
+        "top5_hit": 1.0,
+        "recall_at_5": 0.5,
+        "latency_ms": 7657.07,
+        "tokens_read": 0,
+        "top5_lines": [
+          8,
+          9,
+          10,
+          11,
+          12
+        ]
+      },
+      {
+        "id": "openai_mrcr__2needle_1_row20",
+        "category": "openai_mrcr",
+        "semantic": true,
+        "num_lines": 180,
+        "target_lines": [
+          156,
+          157,
+          158,
+          159,
+          160,
+          161,
+          162,
+          163,
+          164,
+          165,
+          166,
+          167,
+          168,
+          169,
+          170,
+          171,
+          172,
+          173,
+          174,
+          175,
+          176,
+          177,
+          178,
+          179
+        ],
+        "roc_auc": 0.9081,
+        "top5_hit": 1.0,
+        "recall_at_5": 0.2083,
+        "latency_ms": 58283.02,
+        "tokens_read": 0,
+        "top5_lines": [
+          176,
+          177,
+          178,
+          179,
+          160
+        ]
+      },
+      {
+        "id": "openai_mrcr__2needle_1_row5",
+        "category": "openai_mrcr",
+        "semantic": true,
+        "num_lines": 190,
+        "target_lines": [
+          137,
+          138,
+          139,
+          140,
+          141,
+          142,
+          143,
+          144,
+          145,
+          146,
+          147,
+          148,
+          149,
+          150,
+          151,
+          152,
+          153,
+          154,
+          155,
+          156,
+          157,
+          158,
+          159,
+          160,
+          161,
+          162,
+          163,
+          164,
+          165,
+          166,
+          167,
+          168,
+          169,
+          170,
+          171,
+          172,
+          173,
+          174,
+          175,
+          176,
+          177,
+          178,
+          179,
+          180,
+          181
+        ],
+        "roc_auc": 0.9265,
+        "top5_hit": 1.0,
+        "recall_at_5": 0.1111,
+        "latency_ms": 340863.76,
+        "tokens_read": 0,
+        "top5_lines": [
+          144,
+          145,
+          146,
+          147,
+          148
+        ]
+      },
+      {
+        "id": "openai_mrcr__2needle_1_row52",
+        "category": "openai_mrcr",
+        "semantic": true,
+        "num_lines": 118,
+        "target_lines": [
+          68,
+          69,
+          70,
+          71,
+          72,
+          73,
+          74,
+          75,
+          76,
+          77,
+          78,
+          79,
+          80,
+          81,
+          82,
+          83,
+          84,
+          85,
+          86,
+          87,
+          88,
+          89,
+          90,
+          91,
+          92,
+          93,
+          94
+        ],
+        "roc_auc": 0.8439,
+        "top5_hit": 1.0,
+        "recall_at_5": 0.1852,
+        "latency_ms": 33266.93,
+        "tokens_read": 0,
+        "top5_lines": [
+          88,
+          89,
+          90,
+          91,
+          92
+        ]
+      },
+      {
+        "id": "openai_mrcr__2needle_1_row47",
+        "category": "openai_mrcr",
+        "semantic": true,
+        "num_lines": 90,
+        "target_lines": [
+          68,
+          69,
+          70,
+          71,
+          72,
+          73,
+          74,
+          75,
+          76,
+          77,
+          78
+        ],
+        "roc_auc": 0.8257,
+        "top5_hit": 1.0,
+        "recall_at_5": 0.0909,
+        "latency_ms": 18661.45,
+        "tokens_read": 0,
+        "top5_lines": [
+          64,
+          65,
+          66,
+          67,
+          68
+        ]
+      },
+      {
+        "id": "repobench_r__cf0_row1867",
+        "category": "repobench_r",
+        "semantic": true,
+        "num_lines": 112,
+        "target_lines": [
+          85,
+          86,
+          87,
+          88,
+          89,
+          90,
+          91,
+          92,
+          93,
+          94,
+          95,
+          96,
+          97
+        ],
+        "roc_auc": 0.3601,
+        "top5_hit": 1.0,
+        "recall_at_5": 0.1538,
+        "latency_ms": 18235.43,
+        "tokens_read": 0,
+        "top5_lines": [
+          96,
+          97,
+          98,
+          99,
+          100
+        ]
+      },
+      {
+        "id": "repobench_r__cf0_row313",
+        "category": "repobench_r",
+        "semantic": true,
+        "num_lines": 73,
+        "target_lines": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21
+        ],
+        "roc_auc": 0.574,
+        "top5_hit": 0.0,
+        "recall_at_5": 0.0,
+        "latency_ms": 14218.68,
+        "tokens_read": 0,
+        "top5_lines": [
+          24,
+          25,
+          26,
+          27,
+          28
+        ]
+      },
+      {
+        "id": "repobench_r__cf0_row76",
+        "category": "repobench_r",
+        "semantic": true,
+        "num_lines": 123,
+        "target_lines": [
+          27,
+          28,
+          29,
+          30,
+          31
+        ],
+        "roc_auc": 0.7161,
+        "top5_hit": 0.0,
+        "recall_at_5": 0.0,
+        "latency_ms": 28885.03,
+        "tokens_read": 0,
+        "top5_lines": [
+          88,
+          89,
+          90,
+          91,
+          92
+        ]
+      },
+      {
+        "id": "repobench_r__cf0_row2405",
+        "category": "repobench_r",
+        "semantic": true,
+        "num_lines": 149,
+        "target_lines": [
+          106,
+          107,
+          108,
+          109,
+          110,
+          111,
+          112,
+          113
+        ],
+        "roc_auc": 0.3404,
+        "top5_hit": 0.0,
+        "recall_at_5": 0.0,
+        "latency_ms": 24207.3,
+        "tokens_read": 0,
+        "top5_lines": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      {
+        "id": "repobench_r__cf0_row807",
+        "category": "repobench_r",
+        "semantic": true,
+        "num_lines": 76,
+        "target_lines": [
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "roc_auc": 0.5882,
+        "top5_hit": 0.0,
+        "recall_at_5": 0.0,
+        "latency_ms": 12684.11,
+        "tokens_read": 0,
+        "top5_lines": [
+          24,
+          25,
+          26,
+          27,
+          28
+        ]
+      },
+      {
+        "id": "repobench_r__cf0_row701",
+        "category": "repobench_r",
+        "semantic": true,
+        "num_lines": 43,
+        "target_lines": [
+          0,
+          1
+        ],
+        "roc_auc": 0.9268,
+        "top5_hit": 1.0,
+        "recall_at_5": 1.0,
+        "latency_ms": 8862.3,
+        "tokens_read": 0,
+        "top5_lines": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      {
+        "id": "repobench_r__cf0_row628",
+        "category": "repobench_r",
+        "semantic": true,
+        "num_lines": 86,
+        "target_lines": [
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26
+        ],
+        "roc_auc": 0.4896,
+        "top5_hit": 1.0,
+        "recall_at_5": 0.0435,
+        "latency_ms": 25070.27,
+        "tokens_read": 0,
+        "top5_lines": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      {
+        "id": "repobench_r__cf0_row381",
+        "category": "repobench_r",
+        "semantic": true,
+        "num_lines": 140,
+        "target_lines": [
+          49,
+          50,
+          51,
+          52,
+          53,
+          54,
+          55,
+          56,
+          57,
+          58,
+          59,
+          60,
+          61,
+          62,
+          63,
+          64,
+          65,
+          66
+        ],
+        "roc_auc": 0.4781,
+        "top5_hit": 0.0,
+        "recall_at_5": 0.0,
+        "latency_ms": 17661.49,
+        "tokens_read": 0,
+        "top5_lines": [
+          96,
+          97,
+          98,
+          99,
+          100
+        ]
+      },
+      {
+        "id": "repobench_r__cf0_row2361",
+        "category": "repobench_r",
+        "semantic": true,
+        "num_lines": 150,
+        "target_lines": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "roc_auc": 0.4925,
+        "top5_hit": 0.0,
+        "recall_at_5": 0.0,
+        "latency_ms": 28448.27,
+        "tokens_read": 0,
+        "top5_lines": [
+          16,
+          17,
+          18,
+          19,
+          20
+        ]
+      },
+      {
+        "id": "repobench_r__cf0_row279",
+        "category": "repobench_r",
+        "semantic": true,
+        "num_lines": 55,
+        "target_lines": [
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        "roc_auc": 0.8707,
+        "top5_hit": 0.0,
+        "recall_at_5": 0.0,
+        "latency_ms": 8399.34,
+        "tokens_read": 0,
+        "top5_lines": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      {
+        "id": "repobench_r__cf0_row1945",
+        "category": "repobench_r",
+        "semantic": true,
+        "num_lines": 198,
+        "target_lines": [
+          80,
+          81,
+          82,
+          83,
+          84,
+          85,
+          86,
+          87,
+          88,
+          89,
+          90,
+          91
+        ],
+        "roc_auc": 0.724,
+        "top5_hit": 0.0,
+        "recall_at_5": 0.0,
+        "latency_ms": 35222.25,
+        "tokens_read": 0,
+        "top5_lines": [
+          128,
+          129,
+          130,
+          131,
+          132
+        ]
+      },
+      {
+        "id": "repobench_r__cf0_row2403",
+        "category": "repobench_r",
+        "semantic": true,
+        "num_lines": 109,
+        "target_lines": [
+          11,
+          12,
+          13
+        ],
+        "roc_auc": 0.9764,
+        "top5_hit": 1.0,
+        "recall_at_5": 0.6667,
+        "latency_ms": 24394.83,
+        "tokens_read": 0,
+        "top5_lines": [
+          8,
+          9,
+          10,
+          11,
+          12
+        ]
+      },
+      {
+        "id": "qasper__2001.09215__bcc0cd4e262f2db4270429ab520971bcf39414cf",
+        "category": "qasper",
+        "semantic": true,
+        "num_lines": 14,
+        "target_lines": [
+          4
+        ],
+        "roc_auc": 0.8462,
+        "top5_hit": 1.0,
+        "recall_at_5": 1.0,
+        "latency_ms": 12538.84,
+        "tokens_read": 0,
+        "top5_lines": [
+          7,
+          11,
+          4,
+          5,
+          0
+        ]
+      },
+      {
+        "id": "qasper__2001.09215__f641f561ad2ea2794a52e4e4bdd62e1f353ab797",
+        "category": "qasper",
+        "semantic": true,
+        "num_lines": 14,
+        "target_lines": [
+          5
+        ],
+        "roc_auc": 0.0769,
+        "top5_hit": 0.0,
+        "recall_at_5": 0.0,
+        "latency_ms": 12251.74,
+        "tokens_read": 0,
+        "top5_lines": [
+          8,
+          0,
+          13,
+          9,
+          3
+        ]
+      },
+      {
+        "id": "qasper__1910.05603__91bc8c0bc1634045177065536dd311f89134630b",
+        "category": "qasper",
+        "semantic": true,
+        "num_lines": 21,
+        "target_lines": [
+          10,
+          18
+        ],
+        "roc_auc": 0.6053,
+        "top5_hit": 0.0,
+        "recall_at_5": 0.0,
+        "latency_ms": 18022.42,
+        "tokens_read": 0,
+        "top5_lines": [
+          1,
+          0,
+          6,
+          17,
+          14
+        ]
+      },
+      {
+        "id": "qasper__1910.05603__fe1dcd6ef1f8618bbceee418f07cafe63a8efe08",
+        "category": "qasper",
+        "semantic": true,
+        "num_lines": 21,
+        "target_lines": [
+          18,
+          19
+        ],
+        "roc_auc": 0.6711,
+        "top5_hit": 0.0,
+        "recall_at_5": 0.0,
+        "latency_ms": 27131.68,
+        "tokens_read": 0,
+        "top5_lines": [
+          20,
+          4,
+          1,
+          10,
+          11
+        ]
+      },
+      {
+        "id": "qasper__1910.05603__53f74250948015c394e7b8438a2041fdeb330911",
+        "category": "qasper",
+        "semantic": true,
+        "num_lines": 21,
+        "target_lines": [
+          6
+        ],
+        "roc_auc": 1.0,
+        "top5_hit": 1.0,
+        "recall_at_5": 1.0,
+        "latency_ms": 15934.14,
+        "tokens_read": 0,
+        "top5_lines": [
+          6,
+          7,
+          0,
+          8,
+          4
+        ]
+      },
+      {
+        "id": "qasper__2001.05865__d2a0142150cc3788475572f82458ef88087bd7ac",
+        "category": "qasper",
+        "semantic": true,
+        "num_lines": 12,
+        "target_lines": [
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "roc_auc": 0.2286,
+        "top5_hit": 0.0,
+        "recall_at_5": 0.0,
+        "latency_ms": 10324.44,
+        "tokens_read": 0,
+        "top5_lines": [
+          1,
+          11,
+          9,
+          0,
+          2
+        ]
+      },
+      {
+        "id": "qasper__1607.01759__4e9d1c73a2d032ec4e04e04921897b7cf928bda8",
+        "category": "qasper",
+        "semantic": true,
+        "num_lines": 13,
+        "target_lines": [
+          6
+        ],
+        "roc_auc": 0.5833,
+        "top5_hit": 0.0,
+        "recall_at_5": 0.0,
+        "latency_ms": 10780.95,
+        "tokens_read": 0,
+        "top5_lines": [
+          1,
+          3,
+          5,
+          4,
+          11
+        ]
+      },
+      {
+        "id": "qasper__1911.13087__eb5ed1dd26fd9adb587d29225c7951a476c6ec28",
+        "category": "qasper",
+        "semantic": true,
+        "num_lines": 44,
+        "target_lines": [
+          41
+        ],
+        "roc_auc": 0.186,
+        "top5_hit": 0.0,
+        "recall_at_5": 0.0,
+        "latency_ms": 25463.07,
+        "tokens_read": 0,
+        "top5_lines": [
+          11,
+          31,
+          32,
+          38,
+          33
+        ]
+      },
+      {
+        "id": "qasper__1904.09678__8fc14714eb83817341ada708b9a0b6b4c6ab5023",
+        "category": "qasper",
+        "semantic": true,
+        "num_lines": 14,
+        "target_lines": [
+          5
+        ],
+        "roc_auc": 0.8462,
+        "top5_hit": 1.0,
+        "recall_at_5": 1.0,
+        "latency_ms": 10359.38,
+        "tokens_read": 0,
+        "top5_lines": [
+          1,
+          12,
+          5,
+          6,
+          11
+        ]
+      },
+      {
+        "id": "qasper__1607.05408__7d300176afa04947ac847135ac6ea2929908c0b0",
+        "category": "qasper",
+        "semantic": true,
+        "num_lines": 13,
+        "target_lines": [
+          11
+        ],
+        "roc_auc": 0.8333,
+        "top5_hit": 1.0,
+        "recall_at_5": 1.0,
+        "latency_ms": 12114.97,
+        "tokens_read": 0,
+        "top5_lines": [
+          1,
+          2,
+          11,
+          12,
+          5
+        ]
+      },
+      {
+        "id": "qasper__1911.13087__0a82534ec6e294ab952103f11f56fd99137adc1f",
+        "category": "qasper",
+        "semantic": true,
+        "num_lines": 44,
+        "target_lines": [
+          39
+        ],
+        "roc_auc": 1.0,
+        "top5_hit": 1.0,
+        "recall_at_5": 1.0,
+        "latency_ms": 26345.87,
+        "tokens_read": 0,
+        "top5_lines": [
+          39,
+          8,
+          42,
+          9,
+          32
+        ]
+      },
+      {
+        "id": "qasper__1909.11467__9d9f6cc0f026f7168fcea461baff4b8a925a185f",
+        "category": "qasper",
+        "semantic": true,
+        "num_lines": 15,
+        "target_lines": [
+          7
+        ],
+        "roc_auc": 1.0,
+        "top5_hit": 1.0,
+        "recall_at_5": 1.0,
+        "latency_ms": 12168.31,
+        "tokens_read": 0,
+        "top5_lines": [
+          7,
+          1,
+          10,
+          11,
+          0
+        ]
+      }
+    ]
+  }
+}

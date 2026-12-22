@@ -153,6 +153,41 @@ All numbers below are measured on a Linux CPU (`bf16`, `Qwen/Qwen3.5-2B-Base`, m
 | `max` (24L) neutral-sub | 0.8654 | 0.8397 | 0.9298 | 0.7857 | 0.5952 | 4,526.5 | 171.7 |
 | `max` (24L) LOOCV heads | 0.8847 | 0.8693 | 0.9233 | 0.7857 | 0.5952 | 4,526.5 | 171.7 |
 
+Enabling YaRN 4x 1M scaling (`qwen3.5-2b-1m`, saved in [bench/results_qwen35_2b_1m_14cases_cpu.json](bench/results_qwen35_2b_1m_14cases_cpu.json)) preserves short-context accuracy across all three depths compared to native 262k ([bench/results_qwen35_2b_cpu.json](bench/results_qwen35_2b_cpu.json)):
+
+| Depth | 262k neutral-sub AUC | 1M neutral-sub AUC | 262k LOOCV AUC | 1M LOOCV AUC |
+| --- | ---: | ---: | ---: | ---: |
+| `low` (12L) | 0.8579 | 0.8570 | 0.8860 | 0.8997 |
+| `med` (16L) | 0.8684 | 0.8779 | 0.8964 | 0.8982 |
+| `max` (24L) | 0.8654 | 0.8731 | 0.8847 | 0.8927 |
+
+### 4-dataset real-world evaluation suite (38 cases)
+
+To test line-level evidence localization on public long-context benchmarks, [bench/build_eval_datasets.py](bench/build_eval_datasets.py) builds a deterministic 38-case suite ([bench/eval_4datasets_cpu.json](bench/eval_4datasets_cpu.json)) from four Hugging Face datasets: `princeton-nlp/SWE-bench_Verified` (n=10), `openai/mrcr` (n=4), `tianyang/repobench_python_v1.1` (n=12), and `allenai/qasper` (n=12). Regenerate it with:
+
+```bash
+pip install -e ".[eval]"
+python bench/build_eval_datasets.py --out bench/eval_4datasets_cpu.json
+```
+
+All results below were measured on Linux CPU (`bfloat16` for Qwen models) and saved in [bench/results_4ds_qwen35_2b_262k_low.json](bench/results_4ds_qwen35_2b_262k_low.json), [bench/results_4ds_qwen35_2b_1m_low.json](bench/results_4ds_qwen35_2b_1m_low.json), [bench/results_4ds_qwen35_4b_1m_low.json](bench/results_4ds_qwen35_4b_1m_low.json), [bench/results_4ds_reranker_minilm.json](bench/results_4ds_reranker_minilm.json), and [bench/results_4ds_reranker_qwen3_06b.json](bench/results_4ds_reranker_qwen3_06b.json).
+
+| Method | Overall AUC | Top-5 hit | Recall@5 | Mean latency (s) | Peak RSS (GB) | SWE-bench AUC | MRCR AUC | RepoBench-R AUC | QASPER AUC |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `head_tail` | 0.5255 | 0.2368 | 0.1037 | 0.00 | n/a | 0.4885 | 0.6639 | 0.6329 | 0.4028 |
+| `bm25` | 0.6123 | 0.3684 | 0.1397 | 0.00 | n/a | 0.6601 | 0.4700 | 0.5577 | 0.6744 |
+| `cross-encoder/ms-marco-MiniLM-L-6-v2` (1-line) | 0.6015 | 0.4737 | 0.2494 | 5.91 | n/a | 0.6127 | 0.7370 | 0.4788 | 0.6698 |
+| `cross-encoder/ms-marco-MiniLM-L-6-v2` (5-line) | 0.6630 | 0.4211 | 0.2539 | 1.67 | n/a | 0.6820 | 0.7608 | 0.6079 | 0.6698 |
+| `Qwen/Qwen3-Reranker-0.6B` (8-line, `max_length=512`) | 0.6646 | 0.3947 | 0.2358 | 34.45 | 3.30 | 0.6337 | 0.8760 | 0.6281 | 0.6564 |
+| `qwen3.5-2b` (262k, `low`, neutral-sub) | 0.6809 | 0.4737 | 0.2929 | 10.29 | 3.60 | 0.7406 | 0.6305 | 0.6110 | 0.7178 |
+| `qwen3.5-2b` (262k, `low`, LOOCV heads) | 0.6796 | 0.4211 | 0.2585 | 10.29 | 3.60 | 0.7399 | 0.6897 | 0.5987 | 0.7068 |
+| `qwen3.5-2b-1m` (`low`, neutral-sub) | 0.6920 | 0.4737 | 0.2929 | 12.24 | 3.32 | 0.7499 | 0.6611 | 0.6106 | 0.7355 |
+| `qwen3.5-2b-1m` (`low`, LOOCV heads) | 0.6888 | 0.4737 | 0.2741 | 12.24 | 3.32 | 0.7519 | 0.7177 | 0.5956 | 0.7198 |
+| `qwen3.5-4b-1m` (`low`, neutral-sub) | 0.6781 | 0.5000 | 0.2797 | 25.56 | 6.99 | 0.7238 | 0.6514 | 0.6121 | 0.7149 |
+| `qwen3.5-4b-1m` (`low`, LOOCV heads) | 0.6927 | 0.6053 | 0.3234 | 25.56 | 6.99 | 0.7414 | 0.7144 | 0.6031 | 0.7345 |
+
+Reranker baselines score independent chunks rather than full-document context: `Qwen/Qwen3-Reranker-0.6B` uses 8-line chunks for code and MRCR and 1-paragraph chunks for QASPER with `max_length=512`, capping queries at 600 characters and chunks at 1,200 characters. MiniLM evaluates 1-line and 5-line chunks on code and MRCR and 1-paragraph chunks on QASPER.
+
 ### Live 1M-context check (`qwen3.5-2b-1m`)
 
 Reproducible check via [bench/check_1m.py](bench/check_1m.py), saved in [bench/results_qwen35_2b_1m_cpu.json](bench/results_qwen35_2b_1m_cpu.json) (Linux CPU, `bfloat16`, `qwen3.5-2b-1m`, YaRN 4x, `1,048,576` context):
@@ -182,7 +217,7 @@ To test folding on real coding-agent transcripts, we ran `low` depth with `subtr
 
 ## Testing
 
-The test suite contains 51 tests covering core scoring math, `TokenLineMap` alignment, fold planning, CLI and HTTP endpoints, dynamic multi-model depth profiles (including `Qwen4` MoE/dense and cached `Qwen/Qwen4-35B-A3B` 24/33 shard selection), YaRN 1M RoPE scaling, PyTorch selective loading (including sharded CPU `ngram_embedding` assembly and PLE single-execution checks), model-aware `--backend auto` routing, fake-MLX chunked prefix-cache equivalence and overflow checks, and a deterministic 10,000-operation stateful property fuzzer across 50 seeds.
+The test suite contains 56 tests covering core scoring math, `TokenLineMap` alignment, fold planning, CLI and HTTP endpoints, dynamic multi-model depth profiles (including `Qwen4` MoE/dense and cached `Qwen/Qwen4-35B-A3B` 24/33 shard selection), YaRN 1M RoPE scaling, PyTorch selective loading (including sharded CPU `ngram_embedding` assembly and PLE single-execution checks), model-aware `--backend auto` routing, fake-MLX chunked prefix-cache equivalence and overflow checks, the 4-dataset eval builder (`tests/test_eval_datasets.py`), and a deterministic 10,000-operation stateful property fuzzer across 50 seeds.
 
 ```bash
 .venv/bin/pytest -v
